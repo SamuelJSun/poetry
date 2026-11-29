@@ -1,0 +1,1172 @@
+% !TeX program = xelatex
+% 编译两次：xelatex -interaction=nonstopmode main.tex
+% 中文底本：Pasted text(20261105-070811).txt，增收作者提供的《旅馆与颂钵》原稿；十六首，311行正文。
+% 《旅馆与颂钵》保留八行、两节及“前者”原字，不收录写作札记。
+% 增收《在…之上》（2026-11-27）：保留原稿十八行及标点，不另分节。
+% 本轮以 poem1111.pdf 为工作底本：12条文字意见及5处高亮逐项处理。
+% 原有中文正文、刻意空格、分行、分节和日期保留；英文恢复55行共57处同位留白。
+% 二校仅处理本轮批注、留白及必要的句内衔接；详细记录独立于诗集正文。
+% A4横向：左中文、右英文各半；按原有诗节对齐，英文保持连续的行距与语群。
+% 首页左半留空、右半为封面，随后以偶数页中文／奇数页英文配对。
+% A5对页版与A4裁切版由同一页面裁分生成，不改动任何排版元素。
+\documentclass[UTF8,fontset=fandol,10pt]{ctexart}
+\usepackage[paperwidth=297mm,paperheight=210mm,left=14.5mm,right=14.5mm,top=19mm,bottom=16mm,headheight=10pt,headsep=4mm,footskip=8mm]{geometry}
+\usepackage{iftex}
+\ifXeTeX\else\PackageError{poetry}{Please compile with XeLaTeX}{}\fi
+\usepackage{paracol}
+\usepackage{fancyhdr}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\usepackage{bookmark}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setlength{\columnsep}{28mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1}
+\raggedbottom
+\xeCJKsetup{PunctStyle=plain}
+\newcommand{\BookTitle}{一些诗}
+\newcommand{\BookAuthor}{}
+\hypersetup{pdftitle={诗集 / Poems — 中英对照},pdfauthor={\BookAuthor},pdfsubject={十六首诗中英对照·增收《在…之上》},pdfdisplaydoctitle=true}
+\newcommand{\ZHFont}{\songti\fontsize{10.5}{16.5}\selectfont}
+\newcommand{\ENFont}{\rmfamily\fontsize{10.5}{16.5}\selectfont}
+\newcommand{\CNPg}{\number\numexpr2*\value{page}\relax}
+\newcommand{\ENPg}{\number\numexpr2*\value{page}+1\relax}
+\fancypagestyle{paired}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\makebox[\textwidth]{\makebox[120mm]{\fontsize{8.5}{11}\selectfont\CNPg}\hspace{28mm}\makebox[120mm]{\fontsize{8.5}{11}\selectfont\ENPg}}}%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}%
+}
+\newcommand{\PoemPairTitle}[2]{%
+ {\kaishu\fontsize{17}{23}\selectfont\strut #1\par}%
+ \switchcolumn
+ {\rmfamily\fontsize{17}{23}\selectfont\raggedright\hyphenpenalty=10000\strut #2\par}%
+ \switchcolumn*\vspace{12pt}\switchcolumn\vspace{12pt}\switchcolumn*%
+}
+\newcommand{\PairSubtitle}[2]{%
+ {\kaishu\fontsize{9}{13}\selectfont #1\par}%
+ \switchcolumn{\fontsize{9}{13}\selectfont\itshape #2\par}%
+ \switchcolumn*\vspace{8pt}\switchcolumn\vspace{8pt}\switchcolumn*%
+}
+\newcommand{\PairLine}[2]{%
+ {\ZHFont\raggedright\hangindent=1em\hangafter=1\noindent\strut #1\strut\par}%
+ \switchcolumn
+ {\ENFont\raggedright\hangindent=1em\hangafter=1\noindent\strut #2\strut\par}%
+ \switchcolumn*%
+}
+\newcommand{\PairSection}[2]{%
+ {\kaishu\fontsize{10.5}{16.5}\selectfont\strut #1\par}%
+ \switchcolumn{\rmfamily\fontsize{10.5}{16.5}\selectfont\strut #2\par}%
+ \switchcolumn*\vspace{3pt}\switchcolumn\vspace{3pt}\switchcolumn*%
+}
+\newcommand{\PairGap}{\vspace{7pt}\switchcolumn\vspace{7pt}\switchcolumn*}
+\newcommand{\PairDate}[2]{%
+ \vspace{9pt}{\kaishu\fontsize{8.5}{12}\selectfont #1\par}%
+ \switchcolumn\vspace{9pt}{\fontsize{8.5}{12}\selectfont #2\par}%
+ \switchcolumn*%
+}
+\newcommand{\TocPair}[4]{%
+ {\songti\fontsize{10.5}{16}\selectfont\hyperlink{#1}{#2}\hfill #4\par}%
+ \switchcolumn{\fontsize{10.5}{16}\selectfont\hyperlink{#1}{#3}\hfill\number\numexpr#4+1\relax\par}%
+ \switchcolumn*\vspace{5pt}\switchcolumn\vspace{5pt}\switchcolumn*%
+}
+% 中缝对折参考线：仅加印刷标记，不更改正文、页码或页序。
+\usepackage{tikz}
+\newif\ifShowFoldLine
+\ShowFoldLinetrue
+\AddToHook{shipout/background}{%
+  \ifShowFoldLine
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[black!45,line width=0.4bp,dash pattern=on 3bp off 4bp]
+      ([yshift=-8mm]current page.north) --
+      ([yshift=8mm]current page.south);
+  \end{tikzpicture}%
+  \fi
+}
+
+
+% 按诗节同步，不用英文自动折行的高度逐行撑开中文。
+% 英文诗行的版面续行使用悬挂缩进；并非新增的诗行。
+\newcommand{\ZHLine}[1]{\noindent\strut #1\strut\par}
+% 中文刻意留白逐处对应到英文；参数保留中文的 em 层级。
+% 英文额外增加 0.5em，以区别于普通词间距（最小留白 1em）；中文不改。
+% 两侧禁止在此处自动换行，避免留白被吞为行末空白；自然续行仍可在其他词间发生。
+\newcommand{\PoemSpace}[1]{\unskip\nobreak\hspace{\dimexpr#1+0.5em\relax}\nobreak\ignorespaces}
+
+\newcommand{\ENLine}[1]{\noindent\hangindent=1em\hangafter=1\strut #1\strut\par}
+\newcommand{\PairStanza}[2]{%
+  {\ZHFont\raggedright #1}%
+  \switchcolumn
+  {\ENFont\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 #2}%
+  \switchcolumn*%
+}
+\newcommand{\PairContinuation}{%
+  {\kaishu\fontsize{9}{12}\selectfont （续）\par}%
+  \switchcolumn{\rmfamily\fontsize{9}{12}\selectfont (continued)\par}%
+  \switchcolumn*\vspace{9pt}\switchcolumn\vspace{9pt}\switchcolumn*%
+}
+
+\begin{document}
+\pagestyle{empty}
+\hypersetup{pageanchor=false}
+\pdfbookmark[0]{扉页 / Title}{cover}
+\null\vspace*{35mm}
+\hspace*{148mm}\begin{minipage}{120mm}
+\centering
+{\songti\fontsize{30}{40}\selectfont\BookTitle\par}
+\vspace{7mm}
+{\rmfamily\fontsize{25}{32}\selectfont Poems\par}
+\vspace{16mm}\vspace{13mm}
+{\songti\fontsize{9}{14}\selectfont 中英对照\par}
+{\fontsize{9}{14}\selectfont Chinese / English\par}
+\ifdefempty{\BookAuthor}{}{\vspace{15mm}\BookAuthor\par}
+\end{minipage}
+\clearpage
+% 献词前置页：不编号；两种语言分别位于左右半页的物理中心。
+% 楷体的加粗、倾斜显式合成；英文优先书写体，缺失时回退至正文粗斜体。
+\pdfbookmark[0]{献词 / Dedication}{dedication}
+\null
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=center,inner sep=0pt,text width=108mm,align=center]
+    at ([xshift=-74.25mm]current page.center) {%
+    \CJKfontspec[FakeBold=2,FakeSlant=0.18]{FandolKai-Regular.otf}%
+    \fontsize{18}{30}\selectfont
+    谨以此集献给\\
+    每一位仍坚持在路上的人，\\
+    那千万条路是不朽的，\\
+    诗是不朽的，你们也是。
+  };
+  \node[anchor=center,inner sep=0pt,text width=108mm,align=center]
+    at ([xshift=74.25mm]current page.center) {%
+    \IfFontExistsTF{texgyrechorus-mediumitalic.otf}{%
+      \fontspec[FakeBold=0.6]{texgyrechorus-mediumitalic.otf}%
+    }{\rmfamily\bfseries\itshape}%
+    \fontsize{17}{29}\selectfont
+    This collection is dedicated to\\
+    everyone still pressing on along the road.\\
+    Those countless roads are immortal;\\
+    poetry is immortal,\\
+    and so are you.
+  };
+\end{tikzpicture}
+\clearpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\pagestyle{paired}
+\pdfbookmark[0]{目录 / Contents}{contents}
+\begin{paracol}{2}
+\PoemPairTitle{目录}{Contents}
+
+\TocPair{poem-01}{缺位}{Absence}{4}
+\TocPair{poem-02}{一次标准的瘫软}{A Standard Collapse}{6}
+\TocPair{poem-03}{10月8日凌晨：逃逸}{Escape: Early Hours of October 8}{10}
+\TocPair{poem-04}{一首能唱的童谣〈一和无穷大〉}{A Nursery Rhyme to Sing: “One and Infinity”}{12}
+\TocPair{poem-05}{Zugzwang}{Zugzwang}{14}
+\TocPair{poem-06}{忘川}{Lethe}{18}
+\TocPair{poem-07}{未降下之物}{What Hasn't Fallen}{20}
+\TocPair{poem-08}{化不那么浓妆的}{The One Wearing Less Makeup}{22}
+\TocPair{poem-09}{Julia}{Julia}{24}
+\TocPair{poem-10}{情爱练习}{Practicing Love}{30}
+\TocPair{poem-11}{夏尽一唱}{A Song at Summer's End}{34}
+\TocPair{poem-12}{阿尔茨海默}{Alzheimer's}{36}
+\TocPair{poem-13}{欧罗巴}{Europa}{40}
+\TocPair{poem-14}{桥接社会的半球}{A Hemisphere Bridging Society}{42}
+\TocPair{poem-15}{旅馆与颂钵}{Hotel and Singing Bowl}{48}
+\TocPair{poem-16}{在…之上}{Above …}{50}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-01}{}\pdfbookmark[0]{缺位 / Absence}{bookmark-01}
+\begin{paracol}{2}
+\PoemPairTitle{缺位}{Absence}
+\PairStanza{%
+  \ZHLine{蹲下又猛然起立的眩晕}
+  \ZHLine{台风飓风之争}
+  \ZHLine{音乐外交执着的痴妄}
+  \ZHLine{一尸两命比喻}
+  \ZHLine{蓝白条纹的凋亡}
+}{%
+  \ENLine{The head rush of springing up from a crouch}
+  \ENLine{the quarrel over typhoons and hurricanes}
+  \ENLine{the stubborn delusion of music diplomacy}
+  \ENLine{a metaphor of one corpse and two lives}
+  \ENLine{the dying-off of blue-and-white stripes}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{这种事可以在任何地方做，为何一定是巴黎？}
+}{%
+  \ENLine{This could be done anywhere, so why must it be Paris?}
+}
+\PairDate{二〇二二年九月三日}{September 3, 2022}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-02}{}\pdfbookmark[0]{一次标准的瘫软 / A Standard Collapse}{bookmark-02}
+\begin{paracol}{2}
+\PoemPairTitle{一次标准的瘫软}{A Standard Collapse}
+\PairSubtitle{——给非形而上的那对（作于动物园）}{—For that non-metaphysical pair (written at the zoo)}
+\PairStanza{%
+  \ZHLine{造物将日升之地}
+  \ZHLine{砌得如此丰饶}
+  \ZHLine{鸟类观察者\hspace{2em}游人抛出残渣}
+  \ZHLine{好让蛇鼠虫蚁占据高岗}
+  \ZHLine{维系深陷的生活}
+  \ZHLine{维系食槽\hspace{2em}每一个平庸的“好”}
+  \ZHLine{挑逗最稚嫩绒毛}
+}{%
+  \ENLine{Creation has built the land of sunrise}
+  \ENLine{so lush}
+  \ENLine{Birdwatchers\PoemSpace{2em}visitors throwing scraps}
+  \ENLine{so snakes, rats, insects and ants can take the high ground}
+  \ENLine{sustaining this life sunk deep}
+  \ENLine{sustaining the trough\PoemSpace{2em}every humdrum “good”}
+  \ENLine{teasing the tenderest down}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{承受失真\hspace{1em}相机视窗饱餐倩影}
+  \ZHLine{老迈的灵魂\hspace{1em}打湿的吻}
+  \ZHLine{她，}
+  \ZHLine{笑出几道支流入海的皱纹}
+  \ZHLine{沙砾也磨平不见}
+  \ZHLine{晦晴层叠\hspace{1em}岸的身段}
+  \ZHLine{他垂帆停桨\hspace{0.5em}将自己交付}
+  \ZHLine{他的双轨只消\hspace{2em}触及黎明前夕}
+  \ZHLine{栗棕的汪洋万籁俱静}
+}{%
+  \ENLine{Bearing distortion\PoemSpace{1em}the viewfinder feasts on graceful figures}
+  \ENLine{an aged soul\PoemSpace{1em}a wet kiss}
+  \ENLine{She}
+  \ENLine{smiles a few wrinkles into tributaries running to sea}
+  \ENLine{even the grit is worn smooth and gone}
+  \ENLine{dark and clear in layers\PoemSpace{1em}the shore's body}
+  \ENLine{He lowers sail and rests his oars\PoemSpace{0.5em}surrendering}
+  \ENLine{His twin tracks need only\PoemSpace{2em}touch the edge of dawn}
+  \ENLine{the chestnut-brown ocean falls utterly still}
+}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairStanza{%
+  \ZHLine{倒刺四方网笼}
+  \ZHLine{强制断裂的现代性\hspace{0.5em}蓝得生疼}
+  \ZHLine{那时我已钙化\hspace{1em}被阴沉困得太深}
+  \ZHLine{痴情连亘的莽莽}
+  \ZHLine{迷信水汽爻印}
+  \ZHLine{一次排列组合}
+  \ZHLine{一次野兽轰鸣的豪取}
+  \ZHLine{一次铅垂的蛇行}
+}{%
+  \ENLine{A mesh cage, barbed on all sides}
+  \ENLine{Modernity forcibly fractured\PoemSpace{0.5em}blue enough to hurt}
+  \ENLine{By then I'd calcified\PoemSpace{1em}trapped too deep in gloom}
+  \ENLine{the wilderness of infatuation stretching on}
+  \ENLine{putting faith in vapor's divining lines}
+  \ENLine{A permutation and combination}
+  \ENLine{A beast's roaring plunder}
+  \ENLine{A plumb-line slither}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{形而上地表的绿\hspace{0.5em}历经你爱意和煦}
+  \ZHLine{为永恒记忆的错位}
+  \ZHLine{刻意的迟疑}
+  \ZHLine{我曾整个下午扮演尾羽}
+  \ZHLine{在两人指尖停留}
+}{%
+  \ENLine{The green of metaphysical ground\PoemSpace{0.5em}has known the warmth of your love}
+  \ENLine{For the misalignment of eternal memory}
+  \ENLine{a deliberate hesitation}
+  \ENLine{I spent a whole afternoon playing a tail feather}
+  \ENLine{resting between their fingertips}
+}
+\PairDate{二〇二三年九月九日}{September 9, 2023}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-03}{}\pdfbookmark[0]{10月8日凌晨：逃逸 / Escape: Early Hours of October 8}{bookmark-03}
+\begin{paracol}{2}
+\PoemPairTitle{10月8日凌晨：逃逸}{Escape: Early Hours of October 8}
+\PairStanza{%
+  \ZHLine{结巴的应许之地}
+  \ZHLine{煤烟色洗礼\hspace{1.5em}远钟}
+  \ZHLine{扼杀暖意}
+  \ZHLine{落瓣酸楚丝丝}
+}{%
+  \ENLine{The Promised Land stammers}
+  \ENLine{The soot-colored baptism\PoemSpace{1.5em}distant bells}
+  \ENLine{choke off the warmth}
+  \ENLine{fallen petals threaded with sour ache}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{距我太远}
+  \ZHLine{救护车\hspace{0.5em}…热浪…万有引力}
+  \ZHLine{留白的夜经我胸膛}
+  \ZHLine{令利剑抽离}
+}{%
+  \ENLine{Too far from me}
+  \ENLine{an ambulance\PoemSpace{0.5em}… heat waves … gravity}
+  \ENLine{A night of negative space passes through my chest}
+  \ENLine{drawing the sharp blade free}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{她品味着}
+  \ZHLine{万象止语如斯}
+  \ZHLine{偏爱的遣词“永不”和“兴许”…}
+}{%
+  \ENLine{She savors}
+  \ENLine{all things fallen silent like this}
+  \ENLine{her favored words, “never” and “perhaps” …}
+}
+\PairDate{二〇二三年十月八日}{October 8, 2023}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-04}{}\pdfbookmark[0]{一首能唱的童谣〈一和无穷大〉 / A Nursery Rhyme to Sing: “One and Infinity”}{bookmark-04}
+\begin{paracol}{2}
+\PoemPairTitle{一首能唱的童谣〈一和无穷大〉}{A Nursery Rhyme to Sing: “One and Infinity”}
+\PairStanza{%
+  \ZHLine{一辆横冲直撞的车}
+  \ZHLine{一条冰水里的鱼。}
+  \ZHLine{伴随晶体管长大的一代人}
+  \ZHLine{旅居人间的魂。}
+}{%
+  \ENLine{A car careering every which way}
+  \ENLine{A fish in icy water.}
+  \ENLine{A generation raised alongside transistors}
+  \ENLine{souls just passing through this world.}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{系统性炸毁的城市}
+  \ZHLine{一截竞赛中摔断的腿。}
+  \ZHLine{一些话想说得凑很近}
+  \ZHLine{扔在街上的弃婴。}
+}{%
+  \ENLine{A city systematically blown apart}
+  \ENLine{A leg snapped during a race.}
+  \ENLine{Some words need saying up close}
+  \ENLine{a baby abandoned in the street.}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{给坟冢投稿\hspace{1em}给逝去以比喻}
+  \ZHLine{向枕边倾倒迷思、媚眼…秘密}
+  \ZHLine{还有先知的亲昵}
+  \ZHLine{世界的关节咯咯作响}
+  \ZHLine{一切相似得出奇}
+}{%
+  \ENLine{Send submissions to graves\PoemSpace{1em}give what's gone a metaphor}
+  \ENLine{Pour out tangled thoughts, coy looks … secrets by the pillow}
+  \ENLine{and intimacies from a prophet}
+  \ENLine{The world's joints crack and crack}
+  \ENLine{Everything's uncannily alike}
+}
+\PairDate{二〇二三年十一月十日}{November 10, 2023}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-05}{}\pdfbookmark[0]{Zugzwang / Zugzwang}{bookmark-05}
+\begin{paracol}{2}
+\PoemPairTitle{Zugzwang}{Zugzwang}
+\PairStanza{%
+  \ZHLine{种下蠓蛾扑火}
+  \ZHLine{贴近你隐去的楼廊\hspace{1em}错认你作}
+  \ZHLine{看向我的不确定性、}
+  \ZHLine{啄木鸟与塑料树}
+  \ZHLine{和高挂的\hspace{1em}独家银色朦胧}
+  \ZHLine{自余温蒸腾到目光枯朽}
+}{%
+  \ENLine{Sow midges and moths rushing into fire}
+  \ENLine{Near the corridors where you've vanished\PoemSpace{1em}I mistake you for}
+  \ENLine{uncertainty looking back at me,}
+  \ENLine{a woodpecker and a plastic tree}
+  \ENLine{and hung high\PoemSpace{1em}that exclusive silver haze}
+  \ENLine{from warmth still rising to a gaze gone dry and rotten}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{咽下阴沉\hspace{1em}播放我的母带}
+  \ZHLine{在捂嘴之前}
+  \ZHLine{将我冲洗成片\hspace{1em}咽下推理噪音}
+  \ZHLine{沉淀一小片活躯的矿质}
+  \ZHLine{换得光电魔窟}
+  \ZHLine{整除出孤魂支吾}
+}{%
+  \ENLine{Swallow the gloom\PoemSpace{1em}play my master tape}
+  \ENLine{before my mouth is covered}
+  \ENLine{Develop me into prints\PoemSpace{1em}swallow the noise of reasoning}
+  \ENLine{precipitate a fleck of mineral from living flesh}
+  \ENLine{in exchange for a photoelectric den of demons}
+  \ENLine{divide out a lone soul's stammer without remainder}
+}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairStanza{%
+  \ZHLine{步入灯芯尽头的坟墓}
+  \ZHLine{丝绸抚慰成声}
+  \ZHLine{如果柔声细雨仍可贩售}
+  \ZHLine{软风的袋\hspace{1em}装入和煦倾诉}
+  \ZHLine{安歇啊…就地安歇…}
+  \ZHLine{醉言滋生的港湾…}
+  \ZHLine{涂料滋养的暖流…}
+}{%
+  \ENLine{Step into the grave at the wick's far end}
+  \ENLine{Silk soothes into sound}
+  \ENLine{If soft voices and fine rain can still be sold}
+  \ENLine{a bag of soft wind\PoemSpace{1em}pack it with warm outpourings}
+  \ENLine{Rest now … rest right here …}
+  \ENLine{a harbor where drunken words breed …}
+  \ENLine{a warm current fed by paint …}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{你说\hspace{1em}饱腹之饥}
+  \ZHLine{归去来兮\hspace{1em}如灵魂绝食}
+  \ZHLine{日光浅尝患处}
+  \ZHLine{出色地掠食祝福}
+  \ZHLine{你说：}
+  \ZHLine{深闺的宵禁}
+  \ZHLine{不过雨个百八十年}
+}{%
+  \ENLine{You say\PoemSpace{1em}hunger with a full belly}
+  \ENLine{Ah, homeward bound\PoemSpace{1em}as if the soul were on hunger strike}
+  \ENLine{Sunlight samples the sore}
+  \ENLine{adept at preying on blessings}
+  \ENLine{You say:}
+  \ENLine{the curfew deep in the boudoir}
+  \ENLine{just rains for eighty or a hundred years}
+}
+\PairDate{二〇二四年一月十二日}{January 12, 2024}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-06}{}\pdfbookmark[0]{忘川 / Lethe}{bookmark-06}
+\begin{paracol}{2}
+\PoemPairTitle{忘川}{Lethe}
+\PairStanza{%
+  \ZHLine{误食故纸以漂回伊始}
+  \ZHLine{降生的竭力中嬗变终结}
+  \ZHLine{是明焰的爱\hspace{1em}根系肆虐}
+  \ZHLine{银河熙攘而羸弱}
+  \ZHLine{亲吻擦亮得星星点点}
+  \ZHLine{互道晚安制止蛮荒}
+  \ZHLine{在预言的街角\hspace{1em}窖藏的心}
+  \ZHLine{预见今宵曾共存}
+  \ZHLine{在焚化陈情中汹涌}
+  \ZHLine{咄咄逼人地\hspace{1em}抛下咸苦变酸涩}
+  \ZHLine{归途一伸手直抵失明}
+}{%
+  \ENLine{Eating old pages by mistake to drift back to the start}
+  \ENLine{In the throes of birth the end transmutes}
+  \ENLine{Love that's bright flame\PoemSpace{1em}its roots running wild}
+  \ENLine{The Milky Way, teeming yet frail}
+  \ENLine{Kisses rubbed bright till they twinkle}
+  \ENLine{Exchanging goodnights to halt the wild}
+  \ENLine{At prophecy's street corner\PoemSpace{1em}a cellared heart}
+  \ENLine{foresees tonight, once shared}
+  \ENLine{surges as old feelings burn}
+  \ENLine{pressing hard\PoemSpace{1em}shedding salt and bitterness, turning sour and astringent}
+  \ENLine{Homeward, a hand reaches straight into blindness}
+}
+\PairDate{二〇二四年十月二日}{October 2, 2024}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-07}{}\pdfbookmark[0]{未降下之物 / What Hasn't Fallen}{bookmark-07}
+\begin{paracol}{2}
+\PoemPairTitle{未降下之物}{What Hasn't Fallen}
+\PairStanza{%
+  \ZHLine{下注！}
+  \ZHLine{悲悯目光赌一枚搁置的梦}
+  \ZHLine{信仰早熟的空气}
+  \ZHLine{检阅肺叶深处的尘茧铁锈}
+  \ZHLine{熄灭终结方舟的洪水}
+  \ZHLine{宁静浩荡荡流逝}
+}{%
+  \ENLine{Place your bets!}
+  \ENLine{A pitying gaze wagers a dream set aside}
+  \ENLine{believing in air that ripened too soon}
+  \ENLine{inspecting dust cocoons and rust deep in the lungs}
+  \ENLine{extinguishing the flood that ends the ark}
+  \ENLine{Stillness flows away, vast and wide}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{圣言多汗又臃肿}
+  \ZHLine{守夜的魂灵难以理解}
+  \ZHLine{那伺机而动的\hspace{1.5em}一哆嗦}
+  \ZHLine{我们瞳孔里}
+  \ZHLine{紧箍到无法获允的阵雨}
+}{%
+  \ENLine{The holy word is sweaty and bloated}
+  \ENLine{Souls keeping vigil can't fathom}
+  \ENLine{that lurking\PoemSpace{1.5em}shudder}
+  \ENLine{Inside our pupils}
+  \ENLine{rain showers bound too tight to be granted leave}
+}
+\PairDate{二〇二五年五月十六日}{May 16, 2025}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-08}{}\pdfbookmark[0]{化不那么浓妆的 / The One Wearing Less Makeup}{bookmark-08}
+\begin{paracol}{2}
+\PoemPairTitle{化不那么浓妆的}{The One Wearing Less Makeup}
+\PairStanza{%
+  \ZHLine{低下头\hspace{0.5em}一小撮泥\hspace{0.5em}一小撮耕耘}
+  \ZHLine{越过岸眺望自己}
+  \ZHLine{早在降生前}
+  \ZHLine{母亲藏匿的那块土地}
+  \ZHLine{按既定轨道赴义}
+  \ZHLine{风还没押送它的名字}
+}{%
+  \ENLine{Head lowered\PoemSpace{0.5em}a pinch of soil\PoemSpace{0.5em}a pinch of tilling}
+  \ENLine{gazing beyond the shore toward the self}
+  \ENLine{long before birth}
+  \ENLine{that plot of land Mother hid}
+  \ENLine{follows its fixed course to a righteous death}
+  \ENLine{the wind hasn't marched its name away yet}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{考官会满意}
+  \ZHLine{疼痛掉包的历史}
+  \ZHLine{遗传的谎嵌在果肉里}
+  \ZHLine{连云都阻滞时的被迫含蓄}
+  \ZHLine{甜蜜抖颤顺带的勾连}
+  \ZHLine{发芽传导着肌腱断裂}
+}{%
+  \ENLine{The examiner will be pleased}
+  \ENLine{with the history pain swapped out}
+  \ENLine{inherited lies embedded in the fruit's flesh}
+  \ENLine{a forced reserve when even the clouds are held up}
+  \ENLine{the tangled ties that trembling sweetness brings}
+  \ENLine{Sprouting transmits the rupture of tendons}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{影子潮起时迂回大气}
+  \ZHLine{潜逃的站台受青苔鞭笞}
+  \ZHLine{舒解腰间最后一缕\hspace{0.5em}破腹而出}
+  \ZHLine{挣扎过后的残余}
+  \ZHLine{纠缠我们\hspace{0.5em}温软的顽疾}
+  \ZHLine{捎带爱抚与扫射的密信}
+  \ZHLine{而往昔的余香空寂}
+}{%
+  \ENLine{Shadows rise in tides and wind through the air}
+  \ENLine{a fugitive platform whipped by moss}
+  \ENLine{loosen the last strand at the waist\PoemSpace{0.5em}break out through the belly}
+  \ENLine{what's left after the struggle}
+  \ENLine{clings to us\PoemSpace{0.5em}a warm, soft, stubborn illness}
+  \ENLine{secret letters carrying caresses and strafing}
+  \ENLine{and the past's lingering scent in empty stillness}
+}
+\PairDate{二〇二五年九月二十五日}{September 25, 2025}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-09}{}\pdfbookmark[0]{Julia / Julia}{bookmark-09}
+\begin{paracol}{2}
+\PoemPairTitle{Julia}{Julia}
+\PairSection{（一）}{(I)}
+\PairStanza{%
+  \ZHLine{孤帆越过丘脑的波涛}
+  \ZHLine{板结的时间静得窒息}
+  \ZHLine{直视月台苦涩}
+  \ZHLine{直至阴云酿出“永远…永远…”}
+  \ZHLine{等待列车轧过枕木的殉难}
+  \ZHLine{驶向五月了无尽头}
+  \ZHLine{十四亿广播公司}
+  \ZHLine{雾海的虹膜千万盏灯}
+  \ZHLine{锌皮屋顶之林，你的心，租客…}
+  \ZHLine{惟恐晕染新画眉眼}
+  \ZHLine{预言的银幕\hspace{0.5em}我们的对白尘土氤氲}
+  \ZHLine{俯瞰灵魂水陆相接}
+  \ZHLine{我像漫长雨季}
+  \ZHLine{“唯有哽咽，掩盖一世潮湿”}
+}{%
+  \ENLine{A lone sail crosses the thalamus's swells}
+  \ENLine{Time caked hard, suffocatingly still}
+  \ENLine{facing the platform's bitterness}
+  \ENLine{till dark clouds brew “forever … forever …”}
+  \ENLine{waiting for the train to roll over the sleepers' martyrdom}
+  \ENLine{rolling toward a May without end}
+  \ENLine{The 1.4 Billion Broadcasting Company}
+  \ENLine{the fog-sea's iris, countless lights}
+  \ENLine{a forest of zinc roofs, your heart, the tenant …}
+  \ENLine{afraid the freshly drawn brows and eyes will blur}
+  \ENLine{Prophecy's screen\PoemSpace{0.5em}our dialogue hazy with dust}
+  \ENLine{looking down on souls joined as water and land}
+  \ENLine{I'm like a long monsoon}
+  \ENLine{“Only choked sobs can hide a lifetime's damp.”}
+}
+\PairDate{二〇二四年六月十九日}{June 19, 2024}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairSection{（二）}{(II)}
+\PairStanza{%
+  \ZHLine{搁浅\hspace{0.5em}在绿洲的尾焰}
+  \ZHLine{棕榈摇曳}
+  \ZHLine{用脉搏兑换踟蹰}
+  \ZHLine{百万种柔肠的丝绸之路}
+  \ZHLine{为永昼枯竭长夜\hspace{1em}像精酿的潮汐}
+  \ZHLine{灯塔的余烬回味殷红}
+  \ZHLine{点燃了呼吸厚重}
+  \ZHLine{引力消逝不及一瞬}
+  \ZHLine{穿行的焦渴如火如荼}
+}{%
+  \ENLine{Stranded\PoemSpace{0.5em}in an oasis's tail flame}
+  \ENLine{Palms sway}
+  \ENLine{trading pulse for hesitation}
+  \ENLine{the Silk Road, tender in a million ways}
+  \ENLine{draining the long night for endless day\PoemSpace{1em}like a craft-brewed tide}
+  \ENLine{The lighthouse's embers savor crimson}
+  \ENLine{and set the weight of breath alight}
+  \ENLine{Gravity vanishes in less than a blink}
+  \ENLine{Thirst moves through in full blaze}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{侵蚀与圣城双生的迷失}
+  \ZHLine{公路舒展得欲言又止}
+  \ZHLine{西风抚平裙的沟壑}
+  \ZHLine{而炽热仍旧——}
+  \ZHLine{你是时针途经云}
+  \ZHLine{指尖描着狂想的叶脉}
+  \ZHLine{是碧的倦眼，沙海中澎湃}
+  \ZHLine{当我落坠地平\hspace{0.5em}假装橙黄相拥}
+  \ZHLine{倏尔眷恋融作一簇}
+  \ZHLine{如彗星放纵转身\hspace{0.5em}我灵魂的断电}
+  \ZHLine{遗留的剪影稀疏\hspace{0.5em}赤裸又清楚}
+}{%
+  \ENLine{eroding the lostness born twin to the holy city}
+  \ENLine{The road stretches out with words held back}
+  \ENLine{the west wind smooths the skirt's gullies}
+  \ENLine{but the heat stays—}
+  \ENLine{you're the hour hand passing through cloud}
+  \ENLine{fingertips trace the leaf-veins of a rhapsody}
+  \ENLine{you're tired jade eyes, surging in a sea of sand}
+  \ENLine{As I fall to the horizon\PoemSpace{0.5em}pretending orange and yellow embrace}
+  \ENLine{longing suddenly melts into a cluster}
+  \ENLine{like a comet wheeling free\PoemSpace{0.5em}a blackout in my soul}
+  \ENLine{the sparse silhouettes left behind\PoemSpace{0.5em}bare and clear}
+}
+\PairDate{二〇二四年八月十日}{August 10, 2024}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairSection{（三）}{(III)}
+\PairStanza{%
+  \ZHLine{远岸岬角擦破霾味}
+  \ZHLine{车水马龙穿过我}
+  \ZHLine{新世代舞步令口岸幻灭}
+  \ZHLine{噼啪响\hspace{1em}灯管里冻透的星宿}
+  \ZHLine{夜盲冲散游行的盛大}
+  \ZHLine{胜利日红热得无眠}
+  \ZHLine{如果再等不及}
+  \ZHLine{我们乘着季风}
+  \ZHLine{那轻轻的哼唱结痂}
+  \ZHLine{我是合影攥紧\hspace{0.5em}你是杳无音讯}
+  \ZHLine{没收了青翠\hspace{0.5em}淌过边境那刻}
+  \ZHLine{北国盘踞的白蛇\hspace{0.5em}墨黑的冰河}
+  \ZHLine{弹过的琴键\hspace{0.5em}滑落的雪坡}
+  \ZHLine{情人啊——}
+  \ZHLine{眷侣！}
+  \ZHLine{你的署名是我心髓的剪彩}
+  \ZHLine{标语的腥腐把我们推回支流}
+  \ZHLine{将我驳回}
+  \ZHLine{在潦草警戒线之外…}
+}{%
+  \ENLine{The far shore's headland scrapes through the taste of haze}
+  \ENLine{Traffic streams through me}
+  \ENLine{new-generation dance steps disillusion the port}
+  \ENLine{crackling\PoemSpace{1em}stars frozen through inside a light tube}
+  \ENLine{Night blindness scatters the parade's splendor}
+  \ENLine{Victory Day burns red-hot into sleeplessness}
+  \ENLine{If we can't wait any longer}
+  \ENLine{we'll ride the monsoon}
+  \ENLine{that soft humming scabs over}
+  \ENLine{I'm a clenched photo of us\PoemSpace{0.5em}you're silence}
+  \ENLine{green confiscated\PoemSpace{0.5em}the moment it flowed across the border}
+  \ENLine{A white snake coiled in the north\PoemSpace{0.5em}an ink-black river of ice}
+  \ENLine{keys once played\PoemSpace{0.5em}a snow slope sliding away}
+  \ENLine{Oh, lover—}
+  \ENLine{Beloved!}
+  \ENLine{Your signature is the ribbon-cutting in my heart's marrow}
+  \ENLine{The fishy rot of slogans drives us back into a tributary}
+  \ENLine{rejects me}
+  \ENLine{beyond that slapdash cordon …}
+}
+\PairDate{二〇二六年一月二十二日}{January 22, 2026}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-10}{}\pdfbookmark[0]{情爱练习 / Practicing Love}{bookmark-10}
+\begin{paracol}{2}
+\PoemPairTitle{情爱练习}{Practicing Love}
+\PairStanza{%
+  \ZHLine{沉睡了\hspace{0.5em}思绪今夜不设防}
+  \ZHLine{晾衣绳悬干了那么多颗心}
+  \ZHLine{如划破深空的一角碎落海面}
+  \ZHLine{如步桥飘摇}
+  \ZHLine{轻巧潜入软雨夏夜}
+  \ZHLine{吐露漫山柑橘状癫狂}
+}{%
+  \ENLine{Asleep now\PoemSpace{0.5em}thought unguarded tonight}
+  \ENLine{The clothesline has hung so many hearts out to dry}
+  \ENLine{like a torn corner of deep space falling in shards to the sea}
+  \ENLine{like a footbridge swaying}
+  \ENLine{slipping lightly into a summer night of soft rain}
+  \ENLine{spilling frenzy shaped like citrus over the hills}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{头抵着头哭泣像野蛮炮火}
+  \ZHLine{将我的山你的河分隔}
+  \ZHLine{是横在眼前的黑困毙了时间}
+  \ZHLine{随后抖泄晨曦的倾动}
+  \ZHLine{像野兽利爪对张扬号令的盲从}
+}{%
+  \ENLine{Forehead to forehead, crying like savage artillery}
+  \ENLine{dividing my mountains and your rivers}
+  \ENLine{the dark before our eyes traps time until it dies}
+  \ENLine{then shakes loose the stirrings of dawn}
+  \ENLine{like a beast's claws blindly obeying blaring orders}
+}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairStanza{%
+  \ZHLine{大胆地\hspace{0.5em}成为彼此的故国}
+  \ZHLine{用畏光的视线}
+  \ZHLine{捧一掬我的风帆形骸}
+  \ZHLine{轻叩你的眼湖\hspace{0.5em}随而涛起浪涌}
+  \ZHLine{将我摔折似光和电和露和影}
+  \ZHLine{连同小小乌有乡一并淹没}
+  \ZHLine{我们成了\hspace{0.5em}滩岸亟待神明泅渡}
+  \ZHLine{碰撞又叹息\hspace{0.5em}和流萤的空无}
+}{%
+  \ENLine{Boldly\PoemSpace{0.5em}become each other's homeland}
+  \ENLine{with a gaze afraid of light}
+  \ENLine{cup a handful of my sail of bones}
+  \ENLine{tap the lakes of your eyes\PoemSpace{0.5em}then waves rise and surge}
+  \ENLine{break me like light and lightning and dew and shadow}
+  \ENLine{drown the little nowhere-land along with me}
+  \ENLine{We've become\PoemSpace{0.5em}a shore desperate for a god to swim across}
+  \ENLine{colliding and sighing\PoemSpace{0.5em}with the emptiness of fireflies}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{“这两人…一对…人间的大旱”}
+  \ZHLine{烂漫。模糊的迷乱的街}
+  \ZHLine{又拐进疲惫的心…}
+}{%
+  \ENLine{“Those two … a pair … a great drought in this world”}
+  \ENLine{Radiant. Blurred, bewildered streets}
+  \ENLine{turn again into a tired heart …}
+}
+\PairDate{二〇二六年二月二十日}{February 20, 2026}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-11}{}\pdfbookmark[0]{夏尽一唱 / A Song at Summer's End}{bookmark-11}
+\begin{paracol}{2}
+\PoemPairTitle{夏尽一唱}{A Song at Summer's End}
+\PairStanza{%
+  \ZHLine{孔洞的心}
+  \ZHLine{一路退潮到那应许}
+  \ZHLine{流着是与不是}
+  \ZHLine{柔软的两季\hspace{0.5em}淌着奶与蜜}
+  \ZHLine{坦荡荡\hspace{0.5em}在光年之外}
+  \ZHLine{失了星的夜沉稳}
+  \ZHLine{莽撞地翻阅\hspace{0.5em}莽撞的答案}
+  \ZHLine{交迭又环弋\hspace{0.5em}呱呱坠地}
+  \ZHLine{而我却太空}
+}{%
+  \ENLine{A heart full of holes}
+  \ENLine{ebbing all the way back to that promise}
+  \ENLine{yes and no flowing through}
+  \ENLine{two tender seasons\PoemSpace{0.5em}running with milk and honey}
+  \ENLine{wide open\PoemSpace{0.5em}light-years away}
+  \ENLine{A night without its stars sits steady}
+  \ENLine{leafing through headlong\PoemSpace{0.5em}headlong answers}
+  \ENLine{overlap and circle\PoemSpace{0.5em}born crying}
+  \ENLine{but I'm so much space}
+}
+\PairDate{二〇二六年六月十三日}{June 13, 2026}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-12}{}\pdfbookmark[0]{阿尔茨海默 / Alzheimer's}{bookmark-12}
+\begin{paracol}{2}
+\PoemPairTitle{阿尔茨海默}{Alzheimer's}
+\PairStanza{%
+  \ZHLine{当天使的垂聆\hspace{1em}沉进你魂中}
+  \ZHLine{当苦痛恣意行走}
+  \ZHLine{清凉的、迟到的自由}
+}{%
+  \ENLine{When an angel's listening\PoemSpace{1em}sinks into your soul}
+  \ENLine{when pain walks where it pleases}
+  \ENLine{a cool freedom, late in coming}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{火从天降要回多少次头}
+  \ZHLine{来荡涤至纯的前生}
+  \ZHLine{你的率真多么疲倦}
+  \ZHLine{而火依然滂沱}
+}{%
+  \ENLine{How often must fire falling from heaven look back}
+  \ENLine{to cleanse an utterly pure past life}
+  \ENLine{Your candor is so tired}
+  \ENLine{but still the fire pours down}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{当我被仓促种下}
+  \ZHLine{破土的一切变得艰深}
+  \ZHLine{推翻、又精确丈量的童装和日子}
+  \ZHLine{饿得广大又深重}
+  \ZHLine{尽管缝纫的徒劳会夺眶而出}
+  \ZHLine{尽管哀戚如注徒增愁苦}
+}{%
+  \ENLine{When I'm planted in a hurry}
+  \ENLine{everything needed to break the soil grows hard to fathom}
+  \ENLine{children's clothes and days overthrown and measured precisely}
+  \ENLine{hunger so vast, so deep}
+  \ENLine{though sewing's futility bursts from the eyes}
+  \ENLine{though grief pours down and only adds to sorrow}
+}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairStanza{%
+  \ZHLine{满载的海止步礁丛}
+  \ZHLine{像甘霖的显赫总错过田垄}
+  \ZHLine{等云脉蒙上掌声雷鸣}
+  \ZHLine{等闪电游走血管经络}
+  \ZHLine{等所能被汲取的一切}
+  \ZHLine{又唱回所有空洞}
+  \ZHLine{缝纫了眼泪\hspace{1em}与几具肉体}
+  \ZHLine{蒙尘的黑里等待}
+  \ZHLine{您的穹顶下}
+  \ZHLine{又唱给我们听}
+}{%
+  \ENLine{The fully laden sea stops at the reefs}
+  \ENLine{as illustrious rain keeps missing the furrows}
+  \ENLine{Wait for thunderous applause to cover the cloud-veins}
+  \ENLine{for lightning to wander the blood vessels and meridians}
+  \ENLine{for everything that can be drawn out}
+  \ENLine{to sing back into every hollow}
+  \ENLine{having stitched together tears\PoemSpace{1em}and a few bodies}
+  \ENLine{waiting in the dust-covered dark}
+  \ENLine{beneath your dome}
+  \ENLine{sing to us again}
+}
+\PairDate{二〇二六年八月九日}{August 9, 2026}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-13}{}\pdfbookmark[0]{欧罗巴 / Europa}{bookmark-13}
+\begin{paracol}{2}
+\PoemPairTitle{欧罗巴}{Europa}
+\PairStanza{%
+  \ZHLine{几笔而成的半岛\hspace{0.5em}靠了岸就熄灭}
+  \ZHLine{心尖的唱机针跃动}
+  \ZHLine{愈潜愈深的天空}
+  \ZHLine{傍晚将责难分神}
+  \ZHLine{煞费暧昧的设问}
+  \ZHLine{俏皮地粗犷着}
+  \ZHLine{拨弄你的烛苗我的钟}
+  \ZHLine{投向线条的虔诚、和我瞬息的盲动}
+  \ZHLine{我会在你最陌生处入夜}
+  \ZHLine{最自负处忧愁}
+}{%
+  \ENLine{A peninsula in a few strokes\PoemSpace{0.5em}snuffed out at landfall}
+  \ENLine{The record-needle tip of my heart skips}
+  \ENLine{a sky that dives ever deeper}
+  \ENLine{Evening distracts reproach}
+  \ENLine{a question at pains to be coy}
+  \ENLine{playfully brash}
+  \ENLine{fiddling with your candle flame and my clock}
+  \ENLine{devotion cast toward lines, and my fleeting blind impulse}
+  \ENLine{I'll enter night in your most unfamiliar places}
+  \ENLine{grieve in your proudest places}
+}
+\PairDate{二〇二六年八月十四日}{August 14, 2026}
+\end{paracol}
+
+\clearpage
+
+\hypertarget{poem-14}{}\pdfbookmark[0]{桥接社会的半球 / A Hemisphere Bridging Society}{bookmark-14}
+\begin{paracol}{2}
+\PoemPairTitle{桥接社会的半球}{A Hemisphere Bridging Society}
+\PairSection{（欲）}{(Desire)}
+\PairStanza{%
+  \ZHLine{火样的舌}
+  \ZHLine{诱捕电波的蜜}
+  \ZHLine{玻璃的欲晶莹}
+  \ZHLine{迎着律法排解了情}
+}{%
+  \ENLine{A tongue like fire}
+  \ENLine{snaring the honey in radio waves}
+  \ENLine{Glass desire glistens}
+  \ENLine{facing the law and dispelling feeling}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{使劲跳表\hspace{0.5em}计费喘息\hspace{0.5em}光彩地}
+  \ZHLine{五颜六色交媾在一起}
+  \ZHLine{脆弱在嘶哑的失地}
+}{%
+  \ENLine{The meter races\PoemSpace{0.5em}billing breath\PoemSpace{0.5em}brightly}
+  \ENLine{all the colors copulate together}
+  \ENLine{growing frail in the hoarse lost ground}
+}
+\PairGap
+\PairSection{（情）}{(Feeling)}
+\PairStanza{%
+  \ZHLine{抵抗柔情正迁徙}
+  \ZHLine{你心的候鸟我的遗迹}
+  \ZHLine{蒙上眼睛被月色淋湿}
+  \ZHLine{解缚光润的平和}
+  \ZHLine{以我为终点}
+  \ZHLine{凭空旋转至印象眩晕}
+}{%
+  \ENLine{Resistant tenderness migrates}
+  \ENLine{your heart's migrant bird and my ruins}
+  \ENLine{blindfolded and drenched in moonlight}
+  \ENLine{unbinding a lustrous peace}
+  \ENLine{with me as the endpoint}
+  \ENLine{spinning for no reason till impressions grow dizzy}
+}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairSection{（城）}{(City)}
+\PairStanza{%
+  \ZHLine{堵在收费站的\hspace{0.5em}疲软的}
+  \ZHLine{落日呼出雷同半身影}
+  \ZHLine{里程表的我飞转}
+}{%
+  \ENLine{Stuck at the tollbooth\PoemSpace{0.5em}gone limp}
+  \ENLine{the setting sun exhales identical half-body shadows}
+  \ENLine{my odometer self spins}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{夜的睡衣}
+  \ZHLine{盖掩钢丛的麻风}
+  \ZHLine{从此失眠独揽大权}
+}{%
+  \ENLine{Night's pajamas}
+  \ENLine{cover the steel thicket's leprosy}
+  \ENLine{from then on insomnia reigns alone}
+}
+\PairGap
+\PairSection{（风）}{(Wind)}
+\PairStanza{%
+  \ZHLine{引擎磨损旱季}
+  \ZHLine{花和花和花的大赦}
+  \ZHLine{铁轿哮喘的副产物}
+  \ZHLine{咳得脉管里火和火和火}
+}{%
+  \ENLine{Engines wear down the dry season}
+  \ENLine{the amnesty of flowers and flowers and flowers}
+  \ENLine{a by-product from the iron carriage's asthma}
+  \ENLine{coughing fire and fire and fire through the airways}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{一个岛的利率}
+  \ZHLine{比半次生命还深}
+}{%
+  \ENLine{An island's interest rate}
+  \ENLine{is deeper than half a life}
+}
+\end{paracol}
+
+\clearpage
+
+\begin{paracol}{2}
+\PairContinuation
+\PairSection{（人）}{(People)}
+\PairStanza{%
+  \ZHLine{歌的苍白\hspace{0.5em}咩咩地温顺着}
+  \ZHLine{摔出一地骚乱的注脚}
+  \ZHLine{是很多次脸朝下\hspace{0.5em}在“婴儿潮”}
+  \ZHLine{航行出一代人}
+}{%
+  \ENLine{The song's pallor\PoemSpace{0.5em}bleating itself tame}
+  \ENLine{falls, scattering footnotes to unrest across the floor}
+  \ENLine{it's all those times face down\PoemSpace{0.5em}in the “baby boom”}
+  \ENLine{sailing a generation into being}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{抱着辞呈械斗}
+  \ZHLine{妥协又丰韵的水域}
+  \ZHLine{出租诗与腹泻}
+  \ZHLine{试图敲亮屏幕时}
+  \ZHLine{嗅探古巴的气息}
+}{%
+  \ENLine{Wielding a resignation letter in a brawl}
+  \ENLine{yielding but voluptuous waters}
+  \ENLine{renting out poems and diarrhea}
+  \ENLine{trying to tap the screen alight}
+  \ENLine{sniffing out Cuba's scent}
+}
+\PairGap
+\PairSection{（水）}{(Water)}
+\PairStanza{%
+  \ZHLine{血流对超时的恐惧}
+  \ZHLine{猛地拍打派单的奇迹}
+  \ZHLine{整夜地\hspace{0.5em}海鸥公开密谋}
+}{%
+  \ENLine{The blood's fear of late delivery}
+  \ENLine{pounds the miracle of order dispatch}
+  \ENLine{all night\PoemSpace{0.5em}seagulls plot in public}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{引向甜腐的色盲与暴力}
+  \ZHLine{咆哮于今夜}
+  \ZHLine{芭蕉叶寻觅沉静}
+  \ZHLine{三十年来印象}
+  \ZHLine{涨满赤道水国的街}
+}{%
+  \ENLine{leading into sweet rot's color blindness and violence}
+  \ENLine{roaring tonight}
+  \ENLine{Plantain leaves seek stillness}
+  \ENLine{For thirty years impressions}
+  \ENLine{have flooded the streets of an equatorial waterland}
+}
+\PairDate{二〇二六年十月二十四日}{October 24, 2026}
+\end{paracol}
+
+\clearpage
+
+% ────────── 第15首 · 2026-11-05 ──────────
+\hypertarget{poem-15}{}\pdfbookmark[0]{旅馆与颂钵 / Hotel and Singing Bowl}{bookmark-15}
+\begin{paracol}{2}
+\PoemPairTitle{旅馆与颂钵}{Hotel and Singing Bowl}
+\PairStanza{%
+  \ZHLine{隧穿绿色炼狱的半刻}
+  \ZHLine{腾空着}
+  \ZHLine{金光在楼宇山林间圆满}
+  \ZHLine{有些梦轻易被俘}
+}{%
+  \ENLine{For a moment, tunneling through green purgatory}
+  \ENLine{airborne}
+  \ENLine{golden light is whole among buildings and wooded hills}
+  \ENLine{some dreams are easily captured}
+}
+\PairGap
+\PairStanza{%
+  \ZHLine{尼古丁腌制的众肉}
+  \ZHLine{悦纳前者的遗留}
+  \ZHLine{闪烁的汽车旅馆}
+  \ZHLine{是摆渡生命的慢车}
+}{%
+  \ENLine{All this flesh, pickled in nicotine}
+  \ENLine{welcomes what earlier guests left behind}
+  \ENLine{The flickering motel}
+  \ENLine{is a slow train ferrying lives}
+}
+\PairDate{二〇二六年十一月五日}{November 5, 2026}
+\end{paracol}
+
+\clearpage
+
+% ────────── 第16首 · 2026-11-27 ──────────
+% 中文按作者本次原稿收录；“过”暂按“过错”译为 wrongs，未补写“往”。
+\hypertarget{poem-16}{}\pdfbookmark[0]{在…之上 / Above …}{bookmark-16}
+\begin{paracol}{2}
+\PoemPairTitle{在…之上}{Above …}
+\PairStanza{%
+  \ZHLine{但大雪一场的冲动}
+  \ZHLine{失落于笔尖的淋漓}
+  \ZHLine{将你的过均匀涂抹}
+  \ZHLine{将我侧身的年岁酿的透明}
+  \ZHLine{是在山脉狂放的揉捏}
+  \ZHLine{在林园绝对的交响}
+  \ZHLine{听醉倒的房子拥护无星的夜}
+  \ZHLine{在纹路的煽动尚未开展}
+  \ZHLine{浑浊的遗忘嚎啕入侵。}
+  \ZHLine{是浇筑你我的质料繁复又玄秘}
+  \ZHLine{在嗓音规定的矩形}
+  \ZHLine{黄土与滚流矛盾地联姻}
+  \ZHLine{在到港的模糊与拷问里}
+  \ZHLine{敏感地前卫着}
+  \ZHLine{是丰盈与怜爱的混合}
+  \ZHLine{在长长的}
+  \ZHLine{霜与泪熄灭眼睛的尖锐里}
+  \ZHLine{阴影悬凝湿冷如心。}
+}{%
+  \ENLine{But the urge to snow hard}
+  \ENLine{is lost in the nib's dripping}
+  \ENLine{smearing your wrongs evenly}
+  \ENLine{brewing my sidelong years clear}
+  \ENLine{it is in the wild kneading of the mountains}
+  \ENLine{in the absolute symphony of wooded gardens}
+  \ENLine{hear the houses sprawled drunk, uphold the starless night}
+  \ENLine{with the grain's incitement yet to unfold}
+  \ENLine{murky oblivion invades wailing.}
+  \ENLine{The matter that casts you and me is intricate and arcane}
+  \ENLine{in the rectangle a voice prescribes}
+  \ENLine{yellow earth and rolling currents wed in contradiction}
+  \ENLine{in the blur and interrogation of coming into port}
+  \ENLine{sensitively avant-garding}
+  \ENLine{it is a mingling of abundance and tender love}
+  \ENLine{in the long long}
+  \ENLine{sharpness with which frost and tears extinguish the eyes}
+  \ENLine{shadows hang congealed damp and cold as the heart.}
+}
+\PairDate{二〇二六年十一月二十七日}{November 27, 2026}
+\end{paracol}
+\end{document}
+
+
+
+
