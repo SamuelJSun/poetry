@@ -1,10 +1,14 @@
 {
   "author": "Samuel Sun",
-  "support_url": "https://monzo.me/jihuasun?h=UUPxuk&account_type=personal",
+  "support_url": "",
   "support_qr": [
     {
       "label": "支付宝 / Alipay",
       "src": "assets/support/alipay.jpg"
+    },
+    {
+      "label": "Monzo",
+      "src": "assets/support/monzo.jpg"
     }
   ]
 }
