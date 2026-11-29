@@ -18,7 +18,7 @@ A growing collection of poems in Chinese and English.
 
 我认为诗是连接梦和梦的桥，那么，这样的桥不该收过桥费。若借出版把梦话圈起来，似乎便是一种精神上的帝国主义。于是，这本对社会生产毫无增益的多余物会在 GitHub 上存在着，直到有一天彻底被赛博时代遗忘（抑或是从未被记起）。
 
-我想，这个集子大概不会有一个真正的最终版本。有些东西会被添进来，有些会被删去，我也未必永远认同曾经写下的。所幸，GitHub 允许我们保留这些变化的痕迹。
+我想，这个集子大概不会有一个真正的最终版本。有些东西会被添进来，有些会被删去，我也未必永远认同曾经写下的。所幸，GitHub 允许我们保留这些变化的痕迹。多亏了AI,我可以轻松搭建这一平台。
 
 非常欢迎读者对内容进行指点，尤其是译文（我的翻译功底尚且欠缺）。也十分期待这些文字能以其他语言出现，我会为收入集子的译本注明译者及其贡献。
 
@@ -38,7 +38,7 @@ This little collection holds a few scattered words, holds a few lives extending 
 
 I think of poetry as a bridge from one dream to another. A bridge like that ought not to charge a toll. To fence off our sleep-talk in the name of publication seems to me a kind of imperialism of the spirit. And so this superfluous thing, which contributes nothing to social production, will live on GitHub until one day the cyber age forgets it altogether (if it ever remembers it at all).
 
-I suppose this collection will never have a truly final edition. Some things will be added, others taken away, and I may not always stand by what I once wrote. Fortunately, GitHub lets us keep traces of those changes.
+I suppose this collection will never have a truly final edition. Some things will be added, others taken away, and I may not always stand by what I once wrote. Fortunately, GitHub lets us keep traces of those changes. Thanks to AI, I can easily build this platform.
 
 Comments and corrections are most welcome, especially on the translations (my skills as a translator still leave much to be desired). I'd love to see these words find their way into other languages, too. For any translations included in the collection, I'll credit the translators and acknowledge their contributions.
 
@@ -50,7 +50,7 @@ All the best.
 
 I'm always happy to talk about mathematics, literature, history, society, culture, or just about anything else. I hope to learn a great deal from you, too. Please bear with me if my reply is a bit slow; I have a history of complex retinal disease, so I have to limit my daily screen time.
 
-## 支持创作 / Support my writing
+## 咖啡和糖 / Coffee and Sugar
 
 谢谢你读到这里。作品始终免费阅读，支持完全自愿。
 
