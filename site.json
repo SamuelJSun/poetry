@@ -1,5 +1,10 @@
 {
   "author": "Samuel Sun",
   "support_url": "",
-  "support_qr": []
+  "support_qr": [
+    {
+      "label": "支付宝 / Alipay",
+      "src": "assets/support/alipay.jpg"
+    }
+  ]
 }
