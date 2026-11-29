@@ -18,7 +18,7 @@ Thank you for reading. All poems are free to read; support is entirely voluntary
 
 | 支付宝 / Alipay | Monzo |
 | :---: | :---: |
-| <img src="assets/support/alipay.jpg" alt="支付宝收款二维码 / Alipay payment QR code" width="240"> | 收款链接待添加。<br>Payment link coming soon. |
+| <img src="assets/support/alipay.jpg" alt="支付宝收款二维码 / Alipay payment QR code" width="240"> | [通过 Monzo 支持 / Support via Monzo]https://monzo.me/jihuasun?h=UUPxuk&account_type=personal|
 
 ---
 
