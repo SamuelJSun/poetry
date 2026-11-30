@@ -1,6 +1,6 @@
 <h1 align="center">一些诗 / Poems</h1>
 
-<p align="center">Samuel Sun</p>
+<p align="center">Samuel</p>
 
 <p align="center">
   <a href="https://samueljsun.github.io/poetry/"><strong>进入诗集 · Read the collection →</strong></a>
@@ -56,10 +56,10 @@ I'm always happy to talk about mathematics, literature, history, society, cultur
 
 Thank you for reading. All poems are free to read; support is entirely voluntary.
 
-| 支付宝 / Alipay | Monzo |
+| Alipay | Monzo |
 | :---: | :---: |
 | <img src="assets/support/alipay.jpg" alt="支付宝收款二维码 / Alipay payment QR code" width="240"> | <img src="assets/support/monzo.jpg" alt="Monzo 收款二维码 / Monzo payment QR code" width="240"> |
 
 ---
 
-© Samuel Sun · 诗与译文保留权利 / All rights reserved.
+© Samuel · 诗与译文保留权利 / All rights reserved.
