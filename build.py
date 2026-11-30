@@ -37,6 +37,7 @@ def rich(s):
 def page(title, content, cfg, preview, prefix='', reader=False):
     nav=f'<a href="{prefix}index.html#contents">目录</a>'
     nav+='<button type="button" class="support-trigger" data-support aria-haspopup="dialog" hidden>支持创作</button>'
+    topbar=(f'<header class="topbar"><a class="brand" href="{prefix}index.html">{E(cfg["author"])}</a><nav class="toplinks" aria-label="主导航">{nav}</nav></header>' if reader else '')
     banner='<div class="preview-band">本地完整校读预览 · 不代表已公开发行</div>' if preview else ''
     robots='<meta name="robots" content="noindex,nofollow">' if preview else ''
     return f'''<!doctype html>
@@ -44,7 +45,7 @@ def page(title, content, cfg, preview, prefix='', reader=False):
 <title>{E(plain(title))} · {E(cfg['author'])}</title><meta name="description" content="中英双语诗集。Chinese–English poems.">{robots}
 <link rel="stylesheet" href="{prefix}assets/book.css"><script src="{prefix}settings.js" defer></script><script src="{prefix}assets/book.js" defer></script>
 </head><body><a class="skip-link" href="#main">跳至正文</a>
-<header class="topbar"><a class="brand" href="{prefix}index.html">{E(cfg['author'])}</a><nav class="toplinks" aria-label="主导航">{nav}</nav></header>{banner}
+{topbar}{banner}
 <main id="main" class="page{' reader' if reader else ''}">{content}</main>
 <footer class="footer"><span>© 2026 {E(cfg['author'])} · 诗与译文保留权利</span><span>诗集 / Poems · 持续增订</span></footer></body></html>'''
 
@@ -60,14 +61,15 @@ def index_page(poems,cfg,preview):
         dedication=f'''<section class="dedication" aria-label="献词 / Dedication"><p lang="zh-CN">{dedication_text(cfg.get('dedication_zh',''))}</p><p lang="en">{dedication_text(cfg.get('dedication_en',''))}</p></section>'''
     n=f'{len(poems):02d} POEMS' if poems else 'CHINESE / ENGLISH'
     book_title=cfg.get('book_title','一些诗')
-    body=f'''<section class="cover"><div><p class="eyebrow">CHINESE / ENGLISH</p><h1>{rich(book_title)}</h1><div class="en-title" lang="en">Poems</div><p class="byline">{E(cfg['author'])}</p></div><div class="cover-aside"><p class="theme-line">故乡 · 我 · 生命 · 时空</p><p>中英对照，持续增订。<br><span lang="en">An evolving collection in Chinese and English.</span></p><a class="button-link" href="#contents">翻开目录 <span aria-hidden="true">↓</span></a></div></section>
+    body=f'''<section class="cover"><div><p class="eyebrow">CHINESE / ENGLISH</p><h1>{rich(book_title)}</h1><div class="en-title" lang="en">Poems</div><p class="byline">Samuel</p><a class="button-link" href="#contents">翻开目录 <span aria-hidden="true">↓</span></a></div></section>
 {dedication}
 <section id="contents"><div class="section-head"><h2>目录</h2><small>{n}</small></div>{listing}</section>'''
     return page(book_title+' / Poems',body,cfg,preview)
 
 def poem_page(p,poems,cfg,preview):
     tools='''<div class="reader-tools"><div class="tool-group" role="group" aria-label="阅读语言"><span class="tool-label">阅读</span><button data-set-view="zh" aria-pressed="false">中文</button><button data-set-view="both" aria-pressed="true">对照</button><button data-set-view="en" aria-pressed="false">English</button></div><div class="tool-group"><button data-size="-1" aria-label="缩小字号">A−</button><button data-size="1" aria-label="放大字号">A＋</button><button data-theme-toggle aria-pressed="false">深色 / Dark</button></div></div>'''
-    heading=f'<header class="pair poem-heading"><div class="zh" lang="zh-CN"><span class="lang-label">{p["id"][-2:]} / 原文</span><h1>{rich(p["title_zh"])}</h1></div><div class="en" lang="en"><span class="lang-label">{p["id"][-2:]} / ENGLISH</span><h1>{rich(p["title_en"])}</h1></div></header>'
+    note_class=' has-subtitle' if p['blocks'] and p['blocks'][0]['type']=='subtitle' else ''
+    heading=f'<header class="pair poem-heading{note_class}"><div class="zh" lang="zh-CN"><span class="lang-label">{p["id"][-2:]} / 原文</span><h1>{rich(p["title_zh"])}</h1></div><div class="en" lang="en"><span class="lang-label">{p["id"][-2:]} / ENGLISH</span><h1>{rich(p["title_en"])}</h1></div></header>'
     blocks=[]
     for b in p['blocks']:
         t=b['type']
