@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the complete reading website from main.tex and site.json.
+"""Build the poetry and Lives & Ideas website from main.tex, site.json and lives/.
 
 Python 3.9+; standard library only. The manuscript is read, never executed.
 Generated HTML stays in dist/. A successful build is ready for GitHub Pages.
@@ -34,45 +34,171 @@ def rich(s):
     if '\\' in out: raise ValueError('Unconverted TeX command: '+s)
     return out
 
-def page(title, content, cfg, preview, prefix='', reader=False):
-    nav=f'<a href="{prefix}index.html#contents">目录</a>'
-    nav+='<button type="button" class="support-trigger" data-support aria-haspopup="dialog" hidden>支持创作</button>'
-    topbar=(f'<header class="topbar"><a class="brand" href="{prefix}index.html">{E(cfg["author"])}</a><nav class="toplinks" aria-label="主导航">{nav}</nav></header>' if reader else '')
-    banner='<div class="preview-band">本地完整校读预览 · 不代表已公开发行</div>' if preview else ''
-    robots='<meta name="robots" content="noindex,nofollow">' if preview else ''
-    # Self-contained cover override: works with the previous stylesheet too.
-    layout_style = ('<style>.poem-heading.has-subtitle{margin-bottom:12px}</style>' if reader else
-                    '<style>.cover{grid-template-columns:1fr;}'
-                    '.cover .button-link{display:inline-block;margin-top:24px;color:var(--ink);'
-                    'border-bottom:1px solid var(--ink);padding-bottom:4px}</style>')
+def frame(title, content, cfg, prefix='', kind='home', description=''):
+    """All links also work in an extracted, offline copy of dist/."""
+    author = E(cfg['author'])
+    selected = {'poem': 'poetry', 'article': 'lives'}.get(kind,kind)
+    def section_link(key, label, target):
+        current = ' aria-current="page"' if key == selected else ''
+        return f'<a href="{prefix}{target}"{current}>{E(label)}</a>'
+    poem_link = section_link('poetry', '诗集目录' if kind=='poem' else '一些诗', 'poems/index.html'+('#contents' if kind=='poem' else ''))
+    ideas_link = section_link('lives','人物与思想','lives/index.html')
+    site_title = E(plain(title)) + ' · ' + author
+    description = E(description or 'Samuel 的中英双语诗集与人物传记。')
+    support = '<button type="button" class="support-trigger" data-support aria-haspopup="dialog" hidden>支持创作</button>'
+    mode = '<button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="深色阅读" title="切换深浅色">深色</button>'
+    attribution = '诗与译文保留权利' if selected=='poetry' else '图像及文献来源见文中' if kind=='article' else ''
+    if kind=='home':
+        attribution = '''<details class="sources"><summary>封面图源</summary>
+        <div><a href="https://commons.wikimedia.org/wiki/File:From_Mount_Sorrento,_Capri_Island,_Italy-LCCN2001700770.jpg">卡普里岛 · 美国国会图书馆</a>
+        <a href="https://commons.wikimedia.org/wiki/File:Paris_-_Vue_Generale.jpg">巴黎全景 · S.F. Electrographie</a>
+        <a href="https://creativecommons.org/publicdomain/mark/1.0/">公有领域</a></div></details>'''
+    if kind=='lives': attribution='人物与思想 · Lives &amp; Ideas'
+    description_class = ' reader' if kind=='poem' else ''
+    # Inline the styles so local copies preserve the layout even without CSS siblings.
+    styles=(ROOT/'assets/book.css').read_text('utf-8')+'\n'+(ROOT/'lives/edition.css').read_text('utf-8')
     return f'''<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(plain(title))} · {E(cfg['author'])}</title><meta name="description" content="中英双语诗集。Chinese–English poems.">{robots}
-<link rel="stylesheet" href="{prefix}assets/book.css">{layout_style}<script src="{prefix}settings.js" defer></script><script src="{prefix}assets/book.js" defer></script>
-</head><body><a class="skip-link" href="#main">跳至正文</a>
-{topbar}{banner}
-<main id="main" class="page{' reader' if reader else ''}">{content}</main>
-<footer class="footer"><span>© 2026 {E(cfg['author'])} · 诗与译文保留权利</span><span>诗集 / Poems · 持续增订</span></footer></body></html>'''
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{site_title}</title><meta name="description" content="{description}">
+<style>{styles}</style>
+<script src="{prefix}settings.js" defer></script>
+<script src="{prefix}assets/book.js" defer></script>
+<script src="{prefix}assets/edition.js" defer></script>
+</head><body class="edition {kind}-page">
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="masthead">
+<a class="signature" href="{prefix}index.html" lang="en" aria-label="{author} 首页">{author}</a>
+<nav aria-label="主导航">{poem_link}{ideas_link}{mode}</nav>
+</header>
+<main id="main" class="page{description_class}">{content}</main>
+<footer class="colophon"><span>© {author}</span><div>{attribution}{support}</div></footer>
+</body></html>'''
 
-def index_page(poems,cfg,preview):
+
+def read_lives():
+    """Discover each biography with article.json. Use only explicitly listed assets."""
+    articles = []
+    for source in sorted((ROOT/'lives').glob('*/article.json')):
+        slug = source.parent.name
+        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug):
+            raise ValueError('传记文件夹请使用英文小写字母、数字及短横线。')
+        a = json.loads(source.read_text('utf-8-sig'))
+        if not a.get('published', True):
+            continue
+        a['slug'] = slug
+        a['source'] = source.parent
+        a['body'] = (source.parent/'body.html').read_text('utf-8')
+        if not re.fullmatch(r'[\w-]+\.pdf',a['pdf']) or not re.fullmatch(r'images/[\w-]+\.(?:jpg|png|webp)',a['portrait']):
+            raise ValueError('文章 PDF 或照片的相对路径不正确。')
+        a['headings'] = re.findall(r'<h2 id="([a-z0-9-]+)"[^>]*>([^<]+)</h2>', a['body'])
+        if not a['headings'] or len(a['headings']) != len(a.get('chapter_labels',a['headings'])):
+            raise ValueError('请检查正文的 h2 节标题和目录简称。')
+        articles.append(a)
+    if not articles:
+        raise ValueError('没有找到已发布的人物文章。')
+    articles.sort(key=lambda a: a.get('order', 0),reverse=True)
+    return articles
+
+
+def home_page(poems,cfg,articles):
+    poem=next((p for p in poems if p["title_zh"]=="自由女神"), poems[-1])
+    first=next(b for b in poem['blocks'] if b['type']=='stanza')
+    excerpt=next((b for b in poem['blocks'] if b['type']=='stanza' and b['zh'][0]=='而我们如此接近'), first)
+    quotation='<br>'.join(rich(line) for line in excerpt['zh'][:3])
+    poem_url='poems/'+poem['id']+'.html'
+    excerpt_name='第四节' if excerpt is not first else '节选'
+    if excerpt is not first: poem_url+='#excerpt'
+    a=articles[0]
+    target='lives/'+a['slug']+'/'
+    book=rich(cfg['book_title'])
+    body=f'''<h1 class="visually-hidden">{E(cfg["author"])} · {book}与人物传记</h1>
+<div class="diptych">
+<section class="volume" aria-labelledby="poetry-label" id="contents">
+<a class="volume-cover" href="poems/index.html">
+<h2 id="poetry-label">{book}<em lang="en">Poems</em></h2>
+<div class="landscape coast"><img src="lives/walter-benjamin/images/capri.jpg" alt="卡普里岛海湾与松树" width="1280" height="960"></div>
+</a>
+<a class="sample poem-sample" href="{poem_url}">
+<span class="sample-label">{rich(poem['title_zh'])} <span class="sample-note">{excerpt_name}</span></span>
+<span class="lines">{quotation}</span></a>
+<div class="volume-foot"><a class="ink-link" href="poems/index.html#contents">翻开诗集</a><span>中英对照 · {len(poems)} 首</span></div>
+</section>
+<section class="volume" aria-labelledby="lives-label">
+<a class="volume-cover" href="lives/index.html">
+<h2 id="lives-label">人物与思想<em lang="en">Lives &amp; Ideas</em></h2>
+<div class="landscape city"><img src="lives/walter-benjamin/images/paris.jpg" alt="约1900年的巴黎全景" width="1280" height="519"></div>
+</a>
+<a class="sample biography-sample" href="{target}index.html">
+<div><span class="sample-label" lang="en">{E(a['name'])} <span class="sample-note">{E(a['years'])}</span></span>
+<span class="lines">{E(a['title'])}<br>{E(a['subtitle'])}</span></div>
+<img src="{target}{E(a['portrait'])}" alt="{E(a['person'])}" width="750" height="907"></a>
+<div class="volume-foot"><a class="ink-link" href="{target}index.html">阅读传记</a><a class="pdf-link" href="{target}{E(a['pdf'])}">PDF · {int(a['pdf_pages'])} 页</a></div>
+</section>
+</div>'''
+    return frame(cfg['book_title']+' / Poems · 人物与思想 / Lives & Ideas',body,cfg)
+
+
+def lives_page(articles,cfg):
+    entries=[]
+    for a in articles:
+        url=a['slug']+'/'
+        entries.append(f'''<article class="entry">
+<a href="{url}index.html" class="entry-photo"><img src="{url}{E(a['portrait'])}" alt="{E(a['portrait_title'])}"></a>
+<div><p class="entry-name" lang="en">{E(a['name'])} <span>{E(a['years'])}</span></p>
+<h2><a href="{url}index.html">{E(a['title'])}<small>{E(a['subtitle'])}</small></a></h2>
+<p class="entry-intro">{E(a['intro'])}</p>
+<div class="entry-links"><a class="ink-link" href="{url}index.html">阅读全文</a>
+<a class="pdf-link" href="{url}{E(a['pdf'])}">PDF · {int(a['pdf_pages'])} 页</a></div></div></article>''')
+    content='<h1 class="shelf-title">人物与思想<em lang="en">Lives &amp; Ideas</em></h1>'+''.join(entries)
+    return frame('人物与思想 / Lives & Ideas',content,cfg,'../','lives','思想家的生平、著作与时代。')
+
+
+def biography_page(a,cfg):
+    toc=[]
+    for i,(anchor,heading) in enumerate(a['headings']):
+        label=a['chapter_labels'][i] if 'chapter_labels' in a else html.unescape(heading)
+        toc.append(f'<li><a href="#{E(anchor)}" title="{E(html.unescape(heading))}">{E(label)}</a></li>')
+    links=''.join(toc)
+    portrait=f'''<figure class="portrait-lead"><img src="{E(a['portrait'])}" alt="{E(a['portrait_title'])}">
+<figcaption>{E(a['portrait_title'])}<span class="credit"><a href="{E(a['portrait_source'])}">{E(a['portrait_credit'])} · 图源</a> · <a rel="license" href="{E(a['portrait_license_url'])}">{E(a['portrait_license'])}</a></span></figcaption></figure>'''
+    content=f'''<header class="story-head"><div>
+<a class="series-link" href="../index.html">人物与思想 <i lang="en">Lives &amp; Ideas</i></a>
+<h1>{E(a['title'])}<small>{E(a['subtitle'])}</small></h1>
+<p class="identity"><span lang="en">{E(a['full_name'])}</span><span>{E(a['dates'])}</span></p>
+</div>{portrait}</header>
+<div class="reading-strip">
+<details class="small-toc"><summary>文章目录</summary><nav aria-label="文章目录"><ol>{links}</ol></nav></details>
+<a class="pdf-link" href="{E(a['pdf'])}">PDF 全文 · {int(a['pdf_pages'])} 页</a>
+<div class="tool-group" role="group" aria-label="调整正文字号"><button type="button" data-size="-1" aria-label="减小字号">A−</button><button type="button" data-size="1" aria-label="增大字号">A＋</button></div>
+</div>
+<div class="reading-grid">
+<aside class="wide-toc"><nav aria-label="章节"><strong>目录</strong><ol>{links}</ol></nav></aside>
+<article class="long-form">{a['body']}
+<nav class="end-links" aria-label="文后导航"><a href="../index.html">人物与思想</a><a href="#main">回到篇首</a></nav></article>
+</div>'''
+    return frame(a['title']+' · '+a['subtitle'],content,cfg,'../../','article',a['intro'])
+
+
+def index_page(poems,cfg):
     contents=[]
     for p in poems:
         dates=[b['en'] for b in p['blocks'] if b['type']=='date']
         year=dates[-1][-4:] if dates else ''
-        contents.append(f'<li><a href="poems/{p["id"]}.html"><span class="poem-no">{p["id"][-2:]}</span><span><span class="toc-zh">{rich(p["title_zh"])}</span><span class="toc-en" lang="en">{rich(p["title_en"])}</span></span><span class="toc-year">{E(year)}</span></a></li>')
+        contents.append(f'<li><a href="{p["id"]}.html"><span class="poem-no">{p["id"][-2:]}</span><span><span class="toc-zh">{rich(p["title_zh"])}</span><span class="toc-en" lang="en">{rich(p["title_en"])}</span></span><span class="toc-year">{E(year)}</span></a></li>')
     listing='<ol class="contents">'+''.join(contents)+'</ol>' if contents else '<div class="empty">诗集正在整理中。<br><span lang="en">The collection is being prepared.</span></div>'
     dedication=''
     if cfg.get('dedication_zh') or cfg.get('dedication_en'):
         dedication=f'''<section class="dedication" aria-label="献词 / Dedication"><p lang="zh-CN">{dedication_text(cfg.get('dedication_zh',''))}</p><p lang="en">{dedication_text(cfg.get('dedication_en',''))}</p></section>'''
     n=f'{len(poems):02d} POEMS' if poems else 'CHINESE / ENGLISH'
     book_title=cfg.get('book_title','一些诗')
-    body=f'''<section class="cover"><div><p class="eyebrow">CHINESE / ENGLISH</p><h1>{rich(book_title)}</h1><div class="en-title" lang="en">Poems</div><p class="byline">Samuel</p><a class="button-link" href="#contents">翻开目录 <span aria-hidden="true">↓</span></a></div></section>
+    body=f'''<section class="cover"><div><p class="eyebrow">CHINESE / ENGLISH</p><h1>{rich(book_title)}</h1><div class="en-title" lang="en">Poems</div><p class="byline">Samuel</p><a class="button-link" href="#contents">翻开目录</a></div></section>
 {dedication}
 <section id="contents"><div class="section-head"><h2>目录</h2><small>{n}</small></div>{listing}</section>'''
-    return page(book_title+' / Poems',body,cfg,preview)
+    return frame(book_title+' / Poems',body,cfg,'../','poetry','中英对照诗集 · Poems in Chinese and English.')
 
-def poem_page(p,poems,cfg,preview):
-    tools='''<div class="reader-tools"><div class="tool-group" role="group" aria-label="阅读语言"><span class="tool-label">阅读</span><button data-set-view="zh" aria-pressed="false">中文</button><button data-set-view="both" aria-pressed="true">对照</button><button data-set-view="en" aria-pressed="false">English</button></div><div class="tool-group"><button data-size="-1" aria-label="缩小字号">A−</button><button data-size="1" aria-label="放大字号">A＋</button><button data-theme-toggle aria-pressed="false">深色 / Dark</button></div></div>'''
+def poem_page(p,poems,cfg):
+    tools='''<div class="reader-tools"><div class="tool-group" role="group" aria-label="阅读语言"><span class="tool-label">阅读</span><button data-set-view="zh" aria-pressed="false">中文</button><button data-set-view="both" aria-pressed="true">对照</button><button data-set-view="en" aria-pressed="false">English</button></div><div class="tool-group"><button data-size="-1" aria-label="缩小字号">A−</button><button data-size="1" aria-label="放大字号">A＋</button></div></div>'''
     note_class=' has-subtitle' if p['blocks'] and p['blocks'][0]['type']=='subtitle' else ''
     heading=f'<header class="pair poem-heading{note_class}"><div class="zh" lang="zh-CN"><span class="lang-label">{p["id"][-2:]} / 原文</span><h1>{rich(p["title_zh"])}</h1></div><div class="en" lang="en"><span class="lang-label">{p["id"][-2:]} / ENGLISH</span><h1>{rich(p["title_en"])}</h1></div></header>'
     blocks=[]
@@ -82,12 +208,13 @@ def poem_page(p,poems,cfg,preview):
             zh='\n'.join('<div class="verse-line">'+rich(s)+'</div>' for s in b['zh'])
             en='\n'.join('<div class="verse-line">'+rich(s)+'</div>' for s in b['en'])
         else: zh=rich(b['zh']); en=rich(b['en'])
-        blocks.append(f'<section class="pair {t}"><div class="zh" lang="zh-CN">{zh}</div><div class="en" lang="en">{en}</div></section>')
+        anchor=' id="excerpt"' if t=='stanza' and b['zh'][0]=='而我们如此接近' and not any('id="excerpt"' in item for item in blocks) else ''
+        blocks.append(f'<section{anchor} class="pair {t}"><div class="zh" lang="zh-CN">{zh}</div><div class="en" lang="en">{en}</div></section>')
     i=poems.index(p); previous=poems[i-1] if i>0 else None;following=poems[i+1] if i<len(poems)-1 else None
-    prev=f'<a href="{previous["id"]}.html"><small>上一首</small>← {rich(previous["title_zh"])}</a>' if previous else '<a href="../index.html#contents"><small>返回</small>← 目录</a>'
-    nxt=f'<a href="{following["id"]}.html"><small>下一首</small>{rich(following["title_zh"])} →</a>' if following else '<a href="../index.html#contents"><small>返回</small>目录 →</a>'
+    prev=f'<a href="{previous["id"]}.html"><small>上一首</small>{rich(previous["title_zh"])}</a>' if previous else '<a href="index.html#contents"><small>返回</small>目录</a>'
+    nxt=f'<a href="{following["id"]}.html"><small>下一首</small>{rich(following["title_zh"])}</a>' if following else '<a href="index.html#contents"><small>返回</small>目录</a>'
     nav='<nav class="book-nav" aria-label="篇章导航">'+prev+nxt+'</nav>'
-    return page(p['title_zh']+' / '+p['title_en'],tools+heading+''.join(blocks)+nav,cfg,preview,prefix='../',reader=True)
+    return frame(p['title_zh']+' / '+p['title_en'],tools+heading+''.join(blocks)+nav,cfg,'../','poem',plain(p['title_zh'])+' · '+plain(p['title_en']))
 
 def dedication_text(value):
     return '<br>'.join(rich(line) for line in value.splitlines())
@@ -147,40 +274,69 @@ class PageReferences(HTMLParser):
     def __init__(self):
         super().__init__()
         self.refs = []
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
         self.refs += [v for k, v in attrs if k in {'href', 'src'} and v]
+        element_id = dict(attrs).get('id')
+        if element_id:
+            if element_id in self.ids:
+                raise ValueError('页面中出现重复 ID ' + element_id)
+            self.ids.add(element_id)
 
 
 def check_links(out):
-    count = 0
+    count = fragments = 0
+    parsed = {}
     for path in out.rglob('*.html'):
         parser = PageReferences()
         parser.feed(path.read_text('utf-8'))
+        parsed[path.resolve()] = parser
+    for path, parser in parsed.items():
         for ref in parser.refs:
             url = urlparse(ref)
-            if url.scheme or url.netloc or not url.path:
+            if url.scheme or url.netloc:
                 continue
-            target = (path.parent / url.path).resolve()
+            target = (path.parent / url.path).resolve() if url.path else path
             if not target.is_relative_to(out.resolve()) or not target.is_file():
-                raise ValueError('网页链接失效：' + str(path.relative_to(out)) + ' → ' + ref)
-            count += 1
+                raise ValueError('网页链接失效：' + str(path.relative_to(out)) + ' ' + ref)
+            if url.fragment:
+                if target not in parsed or url.fragment not in parsed[target].ids:
+                    raise ValueError('找不到锚点 ' + str(path.relative_to(out)) + ' ' + ref)
+                fragments += 1
+            count += int(bool(url.path))
+    print(f'已核对 {fragments} 处页内或跨页锚点。')
     return count
 
 
 def build():
     poems, cfg = load()
     # Render all poetry first. A conversion error stops before a deployable output exists.
-    pages = {'index.html': index_page(poems, cfg, False)}
+    articles = read_lives()
+    pages = {'index.html': home_page(poems,cfg,articles),
+             'poems/index.html': index_page(poems,cfg),
+             'lives/index.html': lives_page(articles,cfg)}
+    for a in articles:
+        pages['lives/' + a['slug'] + '/index.html'] = biography_page(a,cfg)
     for poem in poems:
-        pages['poems/' + poem['id'] + '.html'] = poem_page(poem, poems, cfg, False)
+        pages['poems/' + poem['id'] + '.html'] = poem_page(poem, poems, cfg)
     out = ROOT / 'dist'
     if out.exists():
         shutil.rmtree(out)
     out.mkdir()
     (out / 'assets').mkdir()
-    for name in ('book.css', 'book.js'):
+    for name in ('book.js',):
         shutil.copy2(ROOT / 'assets' / name, out / 'assets' / name)
+    for name in ('edition.js',):
+        shutil.copy2(ROOT / 'lives' / name, out / 'assets' / name)
+    for a in articles:
+        target = out / 'lives' / a['slug']
+        target.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(a['source']/a['pdf'],target/a['pdf'])
+        (target/'images').mkdir()
+        for picture in (a['source']/'images').iterdir():
+            if picture.is_file() and not picture.name.startswith('.') and picture.suffix.lower() in {'.jpg','.png','.webp','.jpeg'}:
+                shutil.copy2(picture,target/'images'/picture.name)
     for entry in cfg['support_qr']:
         target = out / entry['src']
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -199,7 +355,7 @@ def build():
     references = check_links(out)
     lines = sum(len(b['zh']) for p in poems for b in p['blocks'] if b['type'] == 'stanza')
     print(f'构建完成：{len(poems)} 首诗，中英各 {lines} 行，{references} 个本地文件链接通过检查。')
-    print('输出目录：dist；诗集正文、顺序、书名与献词均来自 main.tex。')
+    print(f'输出到 dist。诗集来自 main.tex，人物与思想共 {len(articles)} 篇。')
     print('支持创作入口：' + ('已配置' if cfg['support_url'] or cfg['support_qr'] else '尚未配置，保持隐藏'))
     return out
 

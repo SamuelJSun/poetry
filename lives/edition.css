@@ -1,0 +1,299 @@
+/* Shared typesetting for the two collections. */
+:root {
+  --serif: Georgia, "Times New Roman", "Noto Serif CJK SC", "Songti SC", "STSong", SimSun, serif;
+  --ui: "Helvetica Neue", Arial, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --edge: clamp(24px, 6vw, 86px);
+  --measure: 1120px;
+}
+.edition {
+  max-width:none; font-size:1rem;
+  --paper: #f9f8f3; --ink: #232825; --muted: #5c665f; --rule:#d5d7cd; --accent:#335d50;
+  min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
+  font-family:var(--serif);
+}
+.edition[data-theme=night] {--muted:#b1b9b4;--accent:#c3dbc9}
+.visually-hidden {width:1px; height:1px; overflow:hidden; clip-path:inset(50%); position:absolute; white-space:nowrap}
+.edition summary {cursor:pointer}
+summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.edition .page, .masthead,.colophon {
+  width:min(var(--measure),calc(100% - var(--edge) * 2));
+  margin-inline:auto; padding-inline:0; max-width:none;
+}
+.masthead,.colophon,.masthead nav,.colophon>div,.volume-foot,.entry-links,.reading-strip,.end-links {
+  display:flex; align-items:center; justify-content:space-between;
+}
+.masthead {padding:26px 0 23px; border-bottom:1px solid var(--ink); gap:12px}
+.signature {font:italic 2.05rem/1.2 Georgia,"Times New Roman",serif; letter-spacing:-.035em;white-space:nowrap}
+.masthead nav {font: .94rem/1.7 var(--serif); gap:clamp(18px,3vw,42px);letter-spacing:.055em}
+.masthead nav a {padding-block:4px; white-space:nowrap}
+.masthead nav a[aria-current],.masthead nav a:hover {text-decoration:underline; text-underline-offset:7px; text-decoration-thickness:1px}
+.masthead .theme,.masthead .theme[aria-pressed] {font-size:0; background:transparent; border:0; color:var(--ink); width:36px;height:36px; padding:0;margin-right:-8px;display:grid; place-items:center}
+.theme::before {content:""; width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transform:rotate(-35deg)}
+.theme[aria-pressed=true]::before {transform:rotate(145deg)}
+.masthead .theme:hover {color:var(--accent)}
+.colophon {margin-top:auto; border-top:1px solid var(--rule);padding-block:23px 26px; font:.875rem/1.7 var(--ui); color:var(--muted);gap:16px}
+.colophon>div {gap:26px}
+.sources {position:relative}
+.sources summary {list-style:none}
+.sources summary::-webkit-details-marker {display:none}
+.sources[open] summary,.sources summary:hover {color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.sources>div {position:absolute;right:0;bottom:calc(100% + 12px);background:var(--white); padding:18px 24px;min-width:max-content;box-shadow:0 6px 24px #0001;border:1px solid var(--rule)}
+.sources a {display:block;font-size:.875rem;line-height:2.1}
+.home-page .page {padding-block:clamp(38px,6.2vh,84px) clamp(52px,8.5vh,104px)}
+.diptych {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(38px,5.6vw,82px)}
+.volume {display:flex; flex-direction:column; gap:0;min-width:0}
+.volume-cover {display:block}
+.volume h2,.shelf-title {white-space:nowrap;display:flex;align-items:baseline; gap:clamp(14px,1.6vw,24px); font-size:clamp(2.05rem,3.35vw,3.15rem); line-height:1.34; font-weight:400;letter-spacing:.065em; margin:0 0 24px}
+.volume h2 em,.shelf-title em {font:italic clamp(1.3rem,2vw,1.84rem)/1.3 Georgia,"Times New Roman",serif; white-space:nowrap; letter-spacing:-.02em;color:var(--accent)}
+.landscape {position:relative;overflow:hidden;aspect-ratio:2.07;background:var(--rule)}
+.landscape img {width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.085);transition:transform .6s ease}
+.coast img {object-position:50% 35%}
+.city img {object-position:center 41%;transform:translateY(5%) scale(1.24)}
+.volume-cover:hover .coast img {transform:scale(1.12)}
+.volume-cover:hover .city img {transform:translateY(5%) scale(1.27)}
+.sample {display:flex;align-items:center;justify-content:space-between;gap:12px; margin:26px 0 25px;flex-grow:1}
+.poem-sample {display:block}
+.sample-label {font:italic 1.16rem/1.5 Georgia,"Times New Roman",var(--serif);display:block; color:var(--accent);margin-bottom:9px}
+.sample-note {font:normal .85rem/1.5 var(--ui);margin-left:8px;letter-spacing:.04em;color:var(--muted)}
+.lines {font-size:clamp(1.065rem,1.45vw,1.28rem);line-height:1.8;letter-spacing:.035em}
+.biography-sample img {width:clamp(65px,6vw,86px);height:auto;flex:none}
+.volume-foot {border-top:1px solid var(--rule);padding-top:18px; font:.875rem/1.6 var(--ui); color:var(--muted)}
+.ink-link {font:500 1rem/1.7 var(--serif);letter-spacing:.07em;color:var(--ink);border-bottom:1px solid;padding-bottom:3px}
+.pdf-link {display:inline-flex;align-items:center;gap:7px;font:.875rem/1.7 var(--ui); color:var(--muted)}
+.pdf-link:hover,.sources a:hover {text-decoration:underline;text-underline-offset:4px}
+.ink-link:hover {color:var(--accent)}
+.edition .page {margin-block:0}
+.poetry-page .page,.poem-page .page,.lives-page .page {padding-block:clamp(36px,5vw,68px) 76px}
+.poetry-page .cover {padding-top:18px}
+.poetry-page .cover .button-link {margin-top:26px}
+.poetry-page .toc-en {font-family:Georgia,serif; font-style:italic;font-size:1rem}
+.poetry-page #contents {scroll-margin-top:28px}
+.poetry-page .contents a:hover {color:var(--accent); background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.poem-page {--measure:1200px}
+.poem-page .reader-tools {font-size:.875rem}
+.poem-page .pair .lang-label,.poem-page .date {font-size:.82rem}
+.poem-page .book-nav {font-size:.94rem}
+.poem-page .book-nav small {font-size:.8rem}
+.poem-page .verse-line {overflow-wrap:anywhere}
+.stanza .en,.poem-heading .en {min-width:0}
+.shelf-title {margin-bottom:46px}
+.entry {display:grid; grid-template-columns:clamp(195px,23vw,290px) minmax(0,1fr); gap:clamp(36px,5.6vw,76px);align-items:center;padding-bottom:56px}
+.entry+.entry{border-top:1px solid var(--rule);padding-top:48px}
+.entry-photo img{display:block;width:100%;height:auto}
+.entry-name {margin:0 0 12px;font-size:1.22rem;font-style:italic;color:var(--accent)}
+.entry-name span {font:normal .89rem/1.5 var(--ui); margin-left:10px; letter-spacing:.05em}
+.entry h2,.story-head h1 {font-weight:400; font-size:clamp(1.8rem,2.75vw,2.6rem);line-height:1.5;margin:0;letter-spacing:.035em;text-wrap:balance}
+.entry small,.story-head small {display:block;font-size:.63em;margin-top:.28em; color:var(--muted);letter-spacing:.055em}
+.entry-intro {max-width:32em;margin:25px 0 28px;line-height:1.96; font-size:1.06rem}
+.entry-links {justify-content:flex-start;gap:30px}
+.article-page {--measure:1070px}
+.article-page .page {padding-block:54px 72px}
+.story-head {display:flex; align-items:center; justify-content:space-between;gap:28px;margin:0 0 32px}
+.series-link {font-size:1rem;letter-spacing:.1em;color:var(--accent)}
+.series-link i {font-size:1.1rem;letter-spacing:0;margin-left:8px}
+.story-head h1 {font-size:clamp(2.25rem,4vw,3.55rem);margin:20px 0 23px;line-height:1.4}
+.story-head small {font-size:.52em}
+.identity {margin:0;color:var(--muted);font-size:1rem}
+.identity span {display:inline-block}
+.identity span+span {margin-left:20px;font-size:.92rem}
+.portrait-lead {margin:0;width:clamp(150px,15vw,185px);flex:none}
+.portrait-lead img {width:100%;display:block;height:auto}
+.article-page figcaption {text-align:center;font-size:.9rem;color:var(--muted);line-height:1.75;margin-top:10px}
+.article-page .portrait-lead figcaption {font-size:.82rem}
+.credit {display:block;font:normal .80rem/1.65 var(--ui);margin-top:3px;overflow-wrap:anywhere}
+.credit a:hover {text-decoration:underline;text-underline-offset:3px}
+.reading-strip {border-block:1px solid var(--rule);padding:10px 0;gap:12px;font-size: .95rem;background:var(--paper); z-index:12}
+.reading-strip .tool-group {margin-left:auto;font:normal .95rem/1.4 var(--ui)}
+.reading-strip .tool-group button {min-width:43px;padding:7px;border:none}
+.reading-strip .tool-group button:hover {background:var(--rule)}
+.small-toc {display:none}
+.reading-grid {display:grid;grid-template-columns:minmax(200px,239px) minmax(0, 730px);gap:clamp(36px,5.6vw,88px);margin-top:42px;align-items:start}
+.wide-toc {position:sticky;top:28px;max-height:calc(100vh - 62px);overflow:auto;padding-right:10px;scrollbar-width:thin}
+.wide-toc strong {font-weight:400; color:var(--ink);font-size:1.1rem;letter-spacing:.1em}
+.wide-toc ol,.small-toc ol {margin:14px 0 0;padding:0;list-style:none}
+.wide-toc li,.small-toc li {font:normal .9rem/1.6 var(--ui)}
+.wide-toc li a,.small-toc li a {padding:6px 0 6px 13px;display:block;color:var(--muted);border-left:1px solid var(--rule)}
+.wide-toc li a[aria-current],.small-toc li a[aria-current],.wide-toc li a:hover,.small-toc li a:hover {border-left:2px solid var(--accent);padding-left:12px;color:var(--accent)}
+.long-form {min-width:0; font-size:var(--verse-size);line-height:2.02;letter-spacing:.016em;overflow-wrap:anywhere}
+.long-form p {margin:0 0 1.08em}
+.long-form .profile {font-size:.95em;color:var(--muted);margin:0 0 .5em}
+.long-form .profile + .profile {margin-bottom:1.75em}
+.long-form h2,.long-form h3 {margin:2em 0 .85em;line-height:1.55;text-wrap:pretty;font-weight:500;letter-spacing:.02em}
+.long-form h2 {font-size:1.5em;padding-top:.95em;border-top:1px solid var(--rule)}
+.long-form h3 {font-size:1.16em;font-weight:600;margin-top:1.65em}
+.long-form [id] {scroll-margin-top:32px}
+.long-form a:not(.credit a) {color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.long-form a:hover {color:var(--ink)}
+.long-form .cite {font:normal .71em/0 var(--ui);letter-spacing:0;color:var(--accent)}
+.long-form .cite a {text-decoration:none;padding:0 1px}
+.long-form .cite a:hover {text-decoration:underline}
+.long-form :target:not(h2) {background:color-mix(in srgb, var(--accent) 12%, transparent);outline:3px solid color-mix(in srgb, var(--accent) 12%, transparent)}
+.figures {display:grid;grid-template-columns:1fr;gap:24px;margin:2.1em 0;align-items:start}
+.figures-2 {grid-template-columns:repeat(2,minmax(0,1fr))}
+.figures-3 {grid-template-columns:repeat(3,minmax(0,1fr))}
+.figures figure {margin:0;min-width:0}
+.figures img {display:block; width:100%;height:auto;object-fit:contain;max-height:490px}
+.figures-2 img {height:clamp(190px,22vw,290px)}
+.figures-3 img {height:clamp(150px,17vw,220px)}
+.figures-1.portrait img {max-height:420px}
+.article-page img[data-zoom] {cursor:zoom-in}
+.table-wrap {overflow:auto;margin:1.6em 0;scrollbar-width:thin}
+.long-form table {border-collapse:collapse;font-size:.91em;width:100%;line-height:1.8;border-block:1px solid var(--ink)}
+.long-form :is(th,td) {padding:.75em .66em;text-align:left;vertical-align:top}
+.long-form tr+tr,.long-form tbody {border-top:1px solid var(--rule)}
+.long-form th {font-weight:500}
+.long-form thead {color:var(--accent)}
+.long-form .chronology th {width:24%}
+.long-form .concepts th {width:34%}
+.long-form .reading th:last-child,.long-form .reading th:first-child {white-space:nowrap}
+.long-form .influences,.long-form .aura {table-layout:fixed}
+.long-form .note {color:var(--muted);font-size:.85em;line-height:1.8}
+.long-form .references {font-size:.91em;line-height:1.8; padding-left:1.72em;letter-spacing:0}
+.references li {margin-bottom:1.5em;padding-left:.25em}
+.references li::marker {color:var(--accent);font-variant-numeric:tabular-nums}
+.ref-url {display:block;overflow-wrap:anywhere;font-size:.88em}
+.ref-backs {display:flex;flex-wrap:wrap;gap:3px 12px;font:.86rem/1.85 var(--ui);margin-top:5px}
+.long-form .ref-backs a {text-decoration:none}
+.end-links {border-top:1px solid var(--rule);margin-top:36px;padding-top:24px;font-size:.95rem}
+.zoom-dialog {margin:auto;max-width:94vw;max-height:95dvh;padding:16px 20px 20px;color:var(--ink);background:var(--paper);border:0}
+.zoom-dialog::backdrop {background:#141715d9}
+.zoom-dialog>div {display:flex;justify-content:flex-end;align-items:center;margin-bottom:8px}
+.zoom-dialog button {padding:4px 10px;font:.9rem/1.5 var(--ui)}
+.zoom-dialog img {display:block;max-width:85vw;max-height:72vh;max-height:72dvh;object-fit:contain;margin:auto}
+.zoom-dialog p {max-width:650px;text-align:center;margin:12px auto 0;font-size:.93rem}
+body:has(.zoom-dialog[open]) {overflow:hidden}
+@media(max-width:1000px) {
+  .wide-toc{display:none}
+  .reading-grid {grid-template-columns:minmax(0,1fr);max-width:740px;margin:32px auto 0}
+  .small-toc {display:block}
+  .reading-strip {position:sticky;top:0}
+  .small-toc nav {position:absolute;background:var(--paper);padding:0 14px 15px 0;top:100%;left:0;max-height:65vh;overflow:auto;max-width:100%;width:300px;border:1px solid var(--rule);box-shadow:0 14px 24px #0001}
+  .small-toc nav ol {margin:8px 0 0}
+  .small-toc nav li a {padding:9px 16px}
+  .long-form [id] {scroll-margin-top:82px}
+  .identity span {display:block}
+  .identity span+span {margin-left:0}
+}
+@media(min-width:821px) and (max-width:1000px){.volume h2{font-size:3.2vw;gap:14px}.volume h2 em{font-size:1.32rem}.biography-sample img{width:56px}.sample-note{font-size:.79rem}}
+@media(max-width:820px){
+  .volume h2 {font-size:clamp(1.7rem,3.6vw,2.05rem);gap:12px}
+  .volume h2 em {font-size:1.25rem}
+  .diptych {gap:32px}
+  .lines {font-size:1rem}
+  .sample-note {display:none}
+  .sample {gap:8px}
+  .biography-sample img {width:54px}
+  .entry {gap:30px}
+  .entry-intro {font-size:1rem}
+}
+@media(max-width:700px) {
+  :root {--edge:21px}
+  .masthead {padding:20px 0 17px}
+  .signature {font-size:1.62rem}
+  .masthead nav {font-size:.87rem;gap:16px;letter-spacing:0}
+  .colophon {font-size:.8rem;padding:18px 0 22px;align-items:flex-start}
+  .colophon>div {flex-wrap:wrap;gap:6px 18px;justify-content:end}
+  .colophon>span {flex:none}
+  .sources>div{right:-65px;min-width:250px}
+  .diptych {grid-template-columns:minmax(0,1fr);gap:47px}
+  .home-page .page {padding-block:34px 48px}
+  .volume h2,.shelf-title {font-size:clamp(1.75rem,8vw,2rem); gap:16px;margin-bottom:17px}
+  .volume h2 em,.shelf-title em {font-size:1.32rem}
+  .landscape {aspect-ratio:2.35}
+  .sample {margin:17px 0}
+  .sample-label {font-size:1.06rem;margin-bottom:4px}
+  .sample-note {display:inline;font-size:.8rem}
+  .lines {font-size:1.04rem}
+  .biography-sample img {width:57px}
+  .volume-foot {padding-top:12px}
+  .volume-foot,.pdf-link {font-size:.85rem}
+  .ink-link {font-size:.96rem}
+  .poetry-page .page,.poem-page .page,.lives-page .page {padding-block:33px 50px}
+  .poetry-page .cover {padding-block:8px 35px}
+  .poetry-page .dedication {padding-block:46px;gap:28px}
+  .poetry-page .dedication p,.poetry-page .dedication p[lang=en] {font-size:1.16rem;line-height:1.9}
+  .shelf-title {margin-bottom:30px}
+  .entry {display:block;padding-bottom:14px}
+  .entry-photo img {width:100%;max-width:210px;margin-bottom:20px}
+  .entry-name {font-size:1.1rem}
+  .entry h2 {font-size:1.63rem}
+  .entry h2 small {font-size:1.08rem}
+  .entry-intro {margin:16px 0 18px}
+  .article-page .page {padding-block:30px 48px}
+  .story-head {display:grid;grid-template-columns:minmax(0,1fr) 94px;gap:14px;align-items:start;margin-bottom:20px}
+  .story-head>div {display:contents}
+  .story-head .series-link,.story-head h1 {grid-column:1/-1}
+  .story-head h1 {margin:2px 0 8px;font-size:clamp(1.68rem,6.6vw,2.12rem)}
+  .story-head small {font-size:.66em}
+  .identity {align-self:center;font-size:1rem;line-height:1.6}
+  .identity span+span {font-size:.85rem;margin-top:8px}
+  .portrait-lead {width:94px;justify-self:end}
+  .article-page .portrait-lead figcaption,.portrait-lead .credit{font-size:.78rem;line-height:1.5}
+  .reading-strip {font-size:.9rem;gap:10px;padding:8px 0}
+  .reading-strip .tool-group {gap:2px}
+  .reading-strip .tool-group button {min-width:36px}
+  .long-form {line-height:1.95}
+  .long-form h2 {font-size:1.28em}
+  .long-form h3 {font-size:1.1em}
+  .figures {gap:18px 14px;margin:1.7em 0}
+  .figures-2 img {height:clamp(140px,37vw,230px)}
+  .figures-3 img {height:clamp(114px,28vw,184px)}
+  .article-page figcaption {font-size:.84rem}
+  .figures-3 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .figures-3 figure:last-child:nth-child(odd){grid-column:1/-1;max-width:70%;justify-self:center}
+  .figures-3 img {height:clamp(155px,38vw,230px)}
+  .long-form :is(td,th){padding:.62em .38em}
+  .long-form .chronology th {width:29%}
+  .long-form .references {font-size:.89em}
+}
+@media(max-width:380px){
+  :root{--edge:16px}
+  .signature {font-size:1.38rem}
+  .masthead nav {gap:11px;font-size:.83rem}
+  .volume h2,.shelf-title{font-size:1.71rem;gap:10px}
+  .volume h2 em,.shelf-title em{font-size:1.25rem}
+  .sample-note{display:none}
+  .biography-sample img{width:50px}
+  .reading-strip .pdf-link {font-size:.79rem}
+  .small-toc {font-size:.85rem}
+  .colophon {flex-wrap:wrap}
+  .colophon>div {gap:10px}
+  .figures-2,.figures-3 {grid-template-columns:1fr}
+  .figures-2 img,.figures-3 img {height:auto;max-height:320px}
+  .figures-3 figure:last-child:nth-child(odd){max-width:none}
+}
+@media(prefers-reduced-motion:reduce){.landscape img {transition:none}}
+@media print {
+  .masthead,.colophon,.reading-strip,.wide-toc,.end-links,.ref-backs,.zoom-dialog {display:none}
+  .reading-grid,.edition{display:block}
+  .edition .page{width:100%;padding:0}
+  .long-form {font-size:11pt}
+  .article-page figure,.table-wrap {break-inside:avoid}
+  .long-form h2,.long-form h3 {break-after:avoid}
+}
+.article-page img[data-zoom]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+.portrait-lead .credit a {white-space:nowrap}
+@media(max-width:700px) {
+  .portrait-lead .credit {text-wrap:balance}
+  .small-toc summary {padding:6px 0}
+}
+@media (min-width:701px) and (max-width:780px) {
+  .volume h2 {gap:10px;font-size:1.73rem}
+  .volume h2 em {font-size:1.19rem}
+  .lines {letter-spacing:0}
+}
+@media (max-width:350px) {
+  .signature {font-size:1.25rem}
+  .masthead nav {gap:8px}
+  .volume h2,.shelf-title {font-size:1.62rem}
+  .volume h2 em,.shelf-title em {font-size:1.18rem}
+  .lines {letter-spacing:0;font-size:1rem}
+  .story-head h1 {font-size:1.5rem}
+}
+
+#excerpt{scroll-margin-top:26vh}
+.poem-sample .sample-label{font-family:var(--serif);font-style:normal;letter-spacing:.05em}
+.biography-sample>div{align-self:flex-start}
+.biography-sample img{align-self:center}
+@media(max-width:700px){.volume .sample{margin-block:15px}.diptych{gap:38px}}
