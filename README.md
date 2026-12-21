@@ -27,6 +27,7 @@ A growing collection of poems in Chinese and English.
 祝好。
 
 **如何找到我：** [samuellevinsteinmath@gmail.com](mailto:samuellevinsteinmath@gmail.com)
+**数学个人主页 · Mathematics:** [ORCID](https://orcid.org/0009-0007-2242-8541) · [ResearchGate](https://www.researchgate.net/profile/Jihua-Sun-3)
 
 欢迎和我聊包括数学、文学、历史、社会、文化在内的各种东西，也希望能从各位身上学到很多东西。如果回信较慢，请您见谅，因为我有复杂眼底病史，所以，我每天的屏幕时长有限。
 
